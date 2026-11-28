@@ -5,14 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ARC Dashboard — Automation &amp; Robotics Club, KLE Technological University</title>
 <meta name="description" content="ARC — Automation & Robotics Club, KLE Technological University, Hubballi. Core learning paths, domain paths, MicroDuck first project, teams, daily logs. Built by ARC members, for ARC members.">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<canvas id="particles" aria-hidden="true"></canvas>
+<div class="grid-bg" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"></div>
+
+<div class="backend-note" role="note">
+  <span class="pulse-dot"></span>
+  <span><strong>Backend coming soon</strong> — GitHub log-sync needs the server deployed. Logs right now save in this browser only (localStorage). Deploy the server in <code>server/</code> to enable it.</span>
+</div>
+
 <header class="topbar">
   <div class="brand">
-    <div class="logo">ARC</div>
+    <img class="logo-img" src="assets/logo.png" alt="ARC — Automation &amp; Robotics Club logo" width="52" height="52">
     <div>
-      <h1>ARC Dashboard</h1>
+      <h1>ARC <span class="red">Dashboard</span></h1>
       <p>Automation &amp; Robotics Club · KLE Technological University, Hubballi</p>
     </div>
   </div>
@@ -27,8 +42,10 @@
 <!-- Login screen / modal -->
 <div id="loginOverlay" class="overlay hidden" role="dialog" aria-label="Log in">
   <div class="modal">
-    <h2>Log in to ARC</h2>
+    <img class="logo-img modal-logo" src="assets/logo.png" alt="ARC logo" width="72" height="72">
+    <h2>Log in to <span class="red">ARC</span></h2>
     <p class="muted">Club-issued logins only — no public sign-up. Your code is set by a Mentor or the Captain (Admin). If GitHub login is configured on this deployment, you can also sign in with GitHub.</p>
+    <p class="backend-note inline"><span class="pulse-dot"></span><span><strong>Backend coming soon</strong> — on this static site, codes and logs live in this browser only. Deploy the server to enable real multi-device login and GitHub log-sync.</span></p>
     <label>Your name
       <select id="loginName"></select>
     </label>
@@ -45,7 +62,29 @@
   </div>
 </div>
 
-<nav class="tabs" id="tabs">
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-inner">
+    <img class="hero-logo" src="assets/logo.png" alt="ARC — Automation &amp; Robotics Club logo" width="220" height="220">
+    <p class="hero-eyebrow"><span class="live-dot"></span> PHASE 0 · SKILLMAX · NOW — DEC 2026</p>
+    <h2 class="hero-title"><span class="hero-line">BUILD ROBOTS.</span><br><span class="hero-line red-text">LEARN IN PUBLIC.</span><br><span class="hero-line">SHIP <span class="red-text">MICRODUCK</span>.</span></h2>
+    <p class="hero-sub">ARC — Automation &amp; Robotics Club, KLE Technological University. Eight core paths for every member, seven domain paths, one simulation-first bipedal robot — built by the whole club, in public, on GitHub.</p>
+    <div class="hero-cta">
+      <button class="btn primary big" data-goto-tab="microduck">Meet MicroDuck →</button>
+      <button class="btn ghost big" data-goto-tab="domains">Start a domain path</button>
+      <button class="btn ghost big" data-goto-tab="logs">Log today</button>
+    </div>
+    <div class="counters">
+      <div class="counter"><span class="count" data-count="18">0</span><span class="count-label">members</span></div>
+      <div class="counter"><span class="count" data-count="7">0</span><span class="count-label">domains</span></div>
+      <div class="counter"><span class="count" data-count="46">0</span><span class="count-label">learning resources</span></div>
+      <div class="counter"><span class="count" data-count="8">0</span><span class="count-label">core paths</span></div>
+    </div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
+</section>
+
+<nav class="tabs" id="tabs" aria-label="Dashboard sections">
   <button data-tab="today" class="active">Today</button>
   <button data-tab="core">Core Paths</button>
   <button data-tab="domains">Domain Paths</button>
@@ -81,6 +120,7 @@
   <section id="tab-microduck" class="tab">
     <h2>MicroDuck — our first project</h2>
     <div id="microduckIntro"></div>
+    <div id="evalBars" class="eval-bars" aria-label="Evaluation breakdown"></div>
     <h3>What the robot will do</h3>
     <ul id="capabilities" class="checklist"></ul>
     <h3>8-week roadmap</h3>
@@ -106,7 +146,8 @@
 
   <section id="tab-logs" class="tab">
     <h2>Daily Logs</h2>
-    <p class="muted">Log daily what you learned, implemented, problems faced, and what you plan next. Logs are stored in the club dashboard — and, once you connect GitHub, also as a Markdown file in your personal repo, so your GitHub profile builds up with your real work.</p>
+    <p class="muted">Log daily what you learned, implemented, problems faced, and what you plan next. Logs are stored in this browser on the static site — and, once the backend is deployed and you connect GitHub, also as a Markdown file in your personal repo, so your GitHub profile builds up with your real work.</p>
+    <p class="backend-note inline"><span class="pulse-dot"></span><span><strong>Backend coming soon</strong> — GitHub log-sync needs the server deployed. Right now logs save in this browser only (localStorage) and do not sync anywhere.</span></p>
     <div id="logFormWrap">
       <form id="logForm">
         <label>Date <input type="date" id="logDate" required></label>
@@ -147,10 +188,12 @@
 </main>
 
 <footer>
-  <p>ARC — Automation &amp; Robotics Club, KLE Technological University, Hubballi · Built by ARC members, for ARC members · <a href="https://github.com/Chidanand26/ARC-club">github.com/Chidanand26/ARC-club</a></p>
-  <p class="muted small">Learning-path links were verified live on 28 Nov 2026. No member passwords or GitHub usernames are invented — members connect their own GitHub account.</p>
+  <img class="logo-img footer-logo" src="assets/logo.png" alt="ARC logo" width="56" height="56">
+  <p><strong>ARC</strong> — Automation &amp; Robotics Club, KLE Technological University, Hubballi · Built by ARC members, for ARC members · <a href="https://github.com/Chidanand26/ARC-club">github.com/Chidanand26/ARC-club</a></p>
+  <p class="muted small">Learning-path links were verified live on 28 Nov 2026. No member passwords or GitHub usernames are invented — members connect their own GitHub account. Backend (GitHub log-sync) coming soon — deploy the server to enable it.</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>

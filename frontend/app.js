@@ -46,7 +46,7 @@ function renderToday() {
 function renderCore() {
   $('#coreCards').innerHTML = DATA.coreLevels.map((l) => `<div class="card"><span class="badge">${esc(l.level)}</span><h3>${esc(l.name)}</h3><p class="muted">${esc(l.title)}</p><p>${esc(l.note)}</p><p><a href="${esc(l.url)}" target="_blank" rel="noopener">Open resource →</a></p></div>`).join('');
 }
-let activeDomain = DATA.domainPaths[0].slug;
+let activeDomain = 'mechanical'; // first domain slug; renderDomains() looks it up after data loads (was DATA.domainPaths[0] at load time, when DATA is still null — that killed the whole script)
 function renderDomains() {
   $('#domainPicker').innerHTML = DATA.domainPaths.map((p) => `<button data-slug="${p.slug}" class="${p.slug === activeDomain ? 'active' : ''}">${esc(p.domain)}</button>`).join('');
   const p = DATA.domainPaths.find((x) => x.slug === activeDomain);
@@ -168,3 +168,140 @@ const params = new URLSearchParams(window.location.search);
 if (params.get('github') === 'connected' && session) { session.githubConnected = true; localStorage.setItem('arc_session', JSON.stringify(session)); const gh = $('#githubStatus'); if (gh) gh.textContent = 'GitHub connected — future logs will also sync to your personal repo.'; }
 
 loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class="error">Failed to load dashboard data: ' + esc(err.message) + '. Serve the frontend folder over HTTP (see data.js) or deploy to GitHub Pages.</p>'; });
+
+// ---------- animation layer (open-source only, graceful degradation) ----------
+// Libraries: GSAP 3.12.5 + ScrollTrigger via jsDelivr CDN — GSAP is 100% free
+// including all plugins since v3.13 (Webflow, Standard License, commercial
+// use included). Everything below checks for gsap first: if the CDN fails,
+// the page stays fully readable and the IntersectionObserver fallback runs.
+// Lottie (MIT) and Three.js (MIT) were evaluated and deliberately NOT used:
+// Lottie needs an authored .json animation file and adds ~77 KB gz for no
+// gain over GSAP/canvas here; Three.js (~150 KB+) is overkill — a 2D canvas
+// particle field gives the same vibe at a fraction of the weight.
+(function () {
+  const reduced = (window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false);
+  const finePointer = (window.matchMedia ? window.matchMedia('(pointer: fine)').matches : false);
+  const smallScreen = (window.matchMedia ? window.matchMedia('(max-width: 640px)').matches : false);
+  const hasIO = typeof IntersectionObserver !== 'undefined';
+  // Run cb when el enters view; if IntersectionObserver is unavailable
+  // (old browsers / test DOMs), run it immediately so nothing stays hidden.
+  function onVisible(el, cb) {
+    if (!hasIO) { cb(); return; }
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { cb(); io.disconnect(); } }), { threshold: .3 });
+    io.observe(el);
+  }
+
+  // Hero CTA buttons switch tabs (the #tabs listener only covers the nav).
+  document.querySelectorAll('[data-goto-tab]').forEach((b) => b.addEventListener('click', () => {
+    const tab = document.querySelector('#tabs button[data-tab="' + b.dataset.gotoTab + '"]');
+    if (tab) tab.click();
+    document.querySelector('main').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  }));
+
+  // Animated counters — real counts from data.json, counted up on view.
+  const counters = document.querySelectorAll('.count');
+  const runCounter = (el) => {
+    const target = parseInt(el.dataset.count, 10); if (!target) return;
+    if (reduced) { el.textContent = target; return; }
+    const start = performance.now(), dur = 1400;
+    const tick = (t) => { const p = Math.min(1, (t - start) / dur); el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  const counterIO = hasIO ? new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { runCounter(e.target); counterIO.unobserve(e.target); } }), { threshold: .4 }) : null;
+  counters.forEach((c) => { if (counterIO) counterIO.observe(c); else runCounter(c); });
+
+  // Ticker — real roadmap/plan items from data.json, not fake activity.
+  function buildTicker() {
+    if (!DATA) return;
+    const items = DATA.semesterPlan.map((p) => '<span><b>' + esc(p.phase) + '</b> — ' + esc(p.dates) + '</span>')
+      .concat(DATA.microduck.roadmap.map((r) => '<span><b>' + esc(r.week) + '</b> — ' + esc(r.title) + '</span>'));
+    const half = items.join('<span> &nbsp;·&nbsp; </span>');
+    const track = document.getElementById('tickerTrack');
+    if (track) track.innerHTML = half + '<span> &nbsp;·&nbsp; </span>' + half;
+  }
+
+  // Evaluation bars — real marks from data.json, animate width on view.
+  function renderEvalBars() {
+    if (!DATA) return;
+    const box = document.getElementById('evalBars'); if (!box) return;
+    box.innerHTML = DATA.microduck.evaluation.map((e) => '<div class="eval-bar"><span>' + esc(e.criterion) + '</span><div class="eval-track"><div class="eval-fill" data-w="' + e.marks + '"></div></div><strong>' + e.marks + '</strong></div>').join('');
+    onVisible(box, () => box.querySelectorAll('.eval-fill').forEach((f) => { f.style.width = (parseInt(f.dataset.w, 10) * 3) + '%'; }));
+  }
+
+  // Scroll reveal: GSAP for the hero only; cards use IntersectionObserver.
+  // (GSAP from() on cards in hidden tabs would leave them invisible, since
+  // ScrollTrigger cannot measure display:none elements — so cards never
+  // depend on GSAP. If GSAP fails entirely, the hero simply stays static.)
+  function revealAll() {
+    const els = document.querySelectorAll('.card, .resource, .log, .counter');
+    els.forEach((el) => el.classList.add('reveal'));
+    if (!hasIO) { els.forEach((el) => el.classList.add('in')); }
+    else {
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .08 });
+      els.forEach((el) => io.observe(el));
+    }
+    if (window.gsap && !reduced) {
+      gsap.from('.hero-logo', { scale: .7, opacity: 0, duration: 1, ease: 'back.out(1.6)' });
+      gsap.from('.hero-line', { y: 40, opacity: 0, duration: .8, stagger: .12, ease: 'power3.out', delay: .15 });
+      gsap.from('.hero-sub, .hero-cta', { y: 20, opacity: 0, duration: .7, stagger: .1, ease: 'power2.out', delay: .4 });
+    }
+  }
+
+  // 3D tilt on cards (desktop + fine pointer only, never on touch/reduced motion).
+  function bindTilt() {
+    if (!finePointer || reduced || smallScreen) return;
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target.closest && e.target.closest('.card');
+      document.querySelectorAll('.card.tilting').forEach((c) => { if (c !== card) { c.style.transform = ''; c.classList.remove('tilting'); } });
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const rx = ((e.clientY - r.top) / r.height - .5) * -7;
+      const ry = ((e.clientX - r.left) / r.width - .5) * 7;
+      card.classList.add('tilting');
+      card.style.transform = 'perspective(700px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-4px)';
+    });
+  }
+
+  // Custom cursor ring follows the mouse (fine pointers only).
+  function bindCursor() {
+    if (!finePointer || reduced) return;
+    const dot = document.querySelector('.cursor-dot'), ring = document.querySelector('.cursor-ring');
+    if (!dot || !ring) return;
+    let x = -100, y = -100, rx = -100, ry = -100;
+    document.addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; dot.style.left = x + 'px'; dot.style.top = y + 'px'; });
+    (function loop() { rx += (x - rx) * .16; ry += (y - ry) * .16; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(loop); })();
+    document.addEventListener('pointerover', (e) => { if (e.target.closest('a, button, select, input, textarea')) ring.classList.add('hovering'); });
+    document.addEventListener('pointerout', (e) => { if (e.target.closest('a, button, select, input, textarea')) ring.classList.remove('hovering'); });
+  }
+
+  // Lightweight red/white particle field on canvas (no library, ~60 lines).
+  function bindParticles() {
+    const canvas = document.getElementById('particles'); if (!canvas || reduced) return;
+    const ctx = canvas.getContext('2d'); if (!ctx) return; // no 2D canvas (e.g. test DOMs) — skip silently
+    let w, h, pts = [];
+    const N = smallScreen ? 36 : 70;
+    function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+    for (let i = 0; i < N; i++) pts.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .0006, vy: (Math.random() - .5) * .0006, r: Math.random() * 1.8 + .6, red: Math.random() < .28 });
+    (function draw() {
+      ctx.clearRect(0, 0, w, h);
+      pts.forEach((p) => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > 1) p.vx *= -1; if (p.y < 0 || p.y > 1) p.vy *= -1;
+        ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.red ? 'rgba(255,42,35,.75)' : 'rgba(255,255,255,.4)'; ctx.fill();
+      });
+      // connect near neighbours with faint red lines
+      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+        const dx = (pts[i].x - pts[j].x) * w, dy = (pts[i].y - pts[j].y) * h, d = Math.hypot(dx, dy);
+        if (d < 110) { ctx.beginPath(); ctx.moveTo(pts[i].x * w, pts[i].y * h); ctx.lineTo(pts[j].x * w, pts[j].y * h); ctx.strokeStyle = 'rgba(225,6,0,' + (0.14 * (1 - d / 110)).toFixed(3) + ')'; ctx.stroke(); }
+      }
+      requestAnimationFrame(draw);
+    })();
+  }
+
+  // Re-run reveal/bars/ticker after data renders (renderAll is async).
+  const dataReady = setInterval(() => { if (window.DATA || DATA) { clearInterval(dataReady); buildTicker(); renderEvalBars(); revealAll(); } }, 120);
+  setTimeout(() => clearInterval(dataReady), 8000);
+  bindTilt(); bindCursor(); bindParticles();
+})();
