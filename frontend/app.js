@@ -6,7 +6,7 @@
 //     and daily logs are stored in this browser (localStorage). This is
 //     fine for a single device, but for real multi-device login run the
 //     backend — see README.md.
-window.ARC_API_BASE = window.ARC_API_BASE || ''; // e.g. 'https://arc-club-api.onrender.com'
+window.ARC_API_BASE = window.ARC_API_BASE || 'https://arc-club-opal.vercel.app'; // live backend (Vercel Hobby + Upstash Redis)
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
