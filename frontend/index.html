@@ -9,12 +9,14 @@
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="scrollbar" aria-hidden="true"></div>
 <canvas id="particles" aria-hidden="true"></canvas>
 <div class="grid-bg" aria-hidden="true"></div>
+<div id="glow" aria-hidden="true"></div>
 <div class="cursor-dot" aria-hidden="true"></div>
 <div class="cursor-ring" aria-hidden="true"></div>
 
@@ -64,10 +66,18 @@
 
 <!-- Hero -->
 <section class="hero">
+  <div class="aurora a1" aria-hidden="true"></div>
+  <div class="aurora a2" aria-hidden="true"></div>
+  <div class="aurora a3" aria-hidden="true"></div>
+  <div class="hero-giant" aria-hidden="true">MICRODUCK</div>
   <div class="hero-inner">
-    <img class="hero-logo" src="assets/logo.png" alt="ARC — Automation &amp; Robotics Club logo" width="220" height="220">
+    <div class="hero-logo-wrap">
+      <span class="orbit-ring r1" aria-hidden="true"></span>
+      <span class="orbit-ring r2" aria-hidden="true"></span>
+      <img class="hero-logo" src="assets/logo.png" alt="ARC — Automation &amp; Robotics Club logo" width="220" height="220">
+    </div>
     <p class="hero-eyebrow"><span class="live-dot"></span> PHASE 0 · SKILLMAX · NOW — DEC 2026</p>
-    <h2 class="hero-title"><span class="hero-line">BUILD ROBOTS.</span><br><span class="hero-line red-text">LEARN IN PUBLIC.</span><br><span class="hero-line">SHIP <span class="red-text">MICRODUCK</span>.</span></h2>
+    <h2 class="hero-title"><span class="hero-line">BUILD ROBOTS.</span><span class="hero-line outline">LEARN IN PUBLIC.</span><span class="hero-line grad">SHIP MICRODUCK.</span></h2>
     <p class="hero-sub">ARC — Automation &amp; Robotics Club, KLE Technological University. Eight core paths for every member, seven domain paths, one simulation-first bipedal robot — built by the whole club, in public, on GitHub.</p>
     <div class="hero-cta">
       <button class="btn primary big" data-goto-tab="microduck">Meet MicroDuck →</button>
@@ -80,6 +90,7 @@
       <div class="counter"><span class="count" data-count="46">0</span><span class="count-label">learning resources</span></div>
       <div class="counter"><span class="count" data-count="8">0</span><span class="count-label">core paths</span></div>
     </div>
+    <p class="scroll-cue" aria-hidden="true">Scroll<span></span></p>
   </div>
   <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
 </section>
@@ -97,6 +108,7 @@
 
 <main>
   <section id="tab-today" class="tab active">
+    <span class="sec-eyebrow">01 — Start here</span>
     <h2>Today</h2>
     <p id="todayIntro" class="muted"></p>
     <div class="cards" id="todayCards"></div>
@@ -105,12 +117,14 @@
   </section>
 
   <section id="tab-core" class="tab">
+    <span class="sec-eyebrow">02 — For every member</span>
     <h2>Core Learning Paths — for every member</h2>
     <p class="muted">The 8 levels everyone should know, in order. These are core paths, not domains — domains are the interest tracks you choose on top of these.</p>
     <div class="cards" id="coreCards"></div>
   </section>
 
   <section id="tab-domains" class="tab">
+    <span class="sec-eyebrow">03 — Pick your track</span>
     <h2>Domain Learning Paths</h2>
     <p class="muted">One path per domain, beginner → advanced, free first. Each resource was checked live on 28 Nov 2026. Pick your domain, start at its ★ Start Here, and work down the list toward MicroDuck.</p>
     <div id="domainPicker" class="picker"></div>
@@ -118,6 +132,7 @@
   </section>
 
   <section id="tab-microduck" class="tab">
+    <span class="sec-eyebrow">04 — Our first project</span>
     <h2>MicroDuck — our first project</h2>
     <div id="microduckIntro"></div>
     <div id="evalBars" class="eval-bars" aria-label="Evaluation breakdown"></div>
@@ -139,12 +154,14 @@
   </section>
 
   <section id="tab-teams" class="tab">
+    <span class="sec-eyebrow">05 — The crew</span>
     <h2>Domain teams — 18 members</h2>
     <p class="muted">Names are alphabetical within each team. Your GitHub username is not listed here until you give it — connect GitHub from your profile so your logs can also go to your personal repo.</p>
     <div id="teamsList"></div>
   </section>
 
   <section id="tab-logs" class="tab">
+    <span class="sec-eyebrow">06 — In public</span>
     <h2>Daily Logs</h2>
     <p class="muted">Log daily what you learned, implemented, problems faced, and what you plan next. Logs are stored in this browser on the static site — and, once the backend is deployed and you connect GitHub, also as a Markdown file in your personal repo, so your GitHub profile builds up with your real work.</p>
     <p class="backend-note inline"><span class="pulse-dot"></span><span><strong>Backend live</strong> — logs save to the club server, and sync to your personal repo once you connect GitHub.</span></p>
@@ -175,12 +192,14 @@
   </section>
 
   <section id="tab-plan" class="tab">
+    <span class="sec-eyebrow">07 — The road ahead</span>
     <h2>Semester plan</h2>
     <div class="cards" id="planCards"></div>
     <p class="muted">Budget for ARC-YARD is an estimate only (₹80,000–₹1,20,000, phased) — not a verified quote. Verify prices before stating anything firm. First competition target: DD Robocon 2027 — pre-registration 31 Dec 2026.</p>
   </section>
 
   <section id="tab-admin" class="tab">
+    <span class="sec-eyebrow">08 — Mentor + Captain only</span>
     <h2>Admin — Mentor + Captain only</h2>
     <p class="muted">Set each member's club-issued login code, assign Member / Lead / Admin roles, add or remove members, and set goals. Codes are stored hashed on the server when the backend is running; in the GitHub Pages (frontend-only) mode they are stored in this browser only — run the backend for real multi-device login.</p>
     <div id="adminPanel"></div>

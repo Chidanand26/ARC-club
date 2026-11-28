@@ -122,7 +122,7 @@ $('#doLogin').addEventListener('click', async () => {
   const name = $('#loginName').value, code = $('#loginCode').value;
   const err = $('#loginError');
   if (window.ARC_API_BASE) {
-    try { const r = await fetch(window.ARC_API_BASE + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, code }) }); if (r.ok) { session = await r.json(); localStorage.setItem('arc_session', JSON.stringify(session)); $('#loginOverlay').classList.add('hidden'); updateAuthUI(); renderAdmin(); return; } const d = await r.json().catch(() => ({})); err.textContent = d.error || 'Login failed.'; err.classList.remove('hidden'); return; } catch (e) { /* fall through to local check */ }
+    try { const r = await fetch(window.ARC_API_BASE + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, code }) }); if (r.ok) { session = await r.json(); localStorage.setItem('arc_session', JSON.stringify(session)); $('#loginOverlay').classList.add('hidden'); updateAuthUI(); renderAdmin(); const pendingGh = localStorage.getItem('arc_gh_token'); if (pendingGh) { claimGithub(pendingGh).then((ok) => { const gh = $('#githubStatus'); if (gh) gh.textContent = ok ? 'GitHub connected — future logs will also sync to your personal repo.' : 'GitHub sign-in worked, but linking it to your club account failed — try Connect GitHub again.'; }); } return; } const d = await r.json().catch(() => ({})); err.textContent = d.error || 'Login failed.'; err.classList.remove('hidden'); return; } catch (e) { /* fall through to local check */ }
   }
   // Frontend-only fallback: codes are set by an admin in the Admin tab and
   // stored (hashed) in this browser. First run: the first admin sets a code.
@@ -163,9 +163,41 @@ function renderAdmin() {
   }));
 }
 
-// Handle GitHub OAuth return: backend redirects to /?github=connected
+// Claim a GitHub sign-in (from /auth/github/callback) into the logged-in
+// club member record, so daily logs can sync to their personal repo.
+// Returns true when the link is live on the server.
+async function claimGithub(ghToken) {
+  if (!window.ARC_API_BASE || !session || !session.token || session.token === 'local') return false;
+  try {
+    const r = await fetch(window.ARC_API_BASE + '/api/github/link', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.token }, body: JSON.stringify({ gh_token: ghToken }) });
+    if (!r.ok) return false;
+    const out = await r.json().catch(() => ({}));
+    session.githubConnected = true;
+    session.logRepo = out.logRepo || session.logRepo;
+    localStorage.setItem('arc_session', JSON.stringify(session));
+    localStorage.removeItem('arc_gh_token');
+    updateAuthUI();
+    return true;
+  } catch (e) { return false; }
+}
+
+// Handle GitHub OAuth return: backend redirects to /?github=connected&gh_token=…
 const params = new URLSearchParams(window.location.search);
-if (params.get('github') === 'connected' && session) { session.githubConnected = true; localStorage.setItem('arc_session', JSON.stringify(session)); const gh = $('#githubStatus'); if (gh) gh.textContent = 'GitHub connected — future logs will also sync to your personal repo.'; }
+if (params.get('github') === 'connected') {
+  const ghToken = params.get('gh_token');
+  const gh = $('#githubStatus');
+  if (ghToken && session) {
+    claimGithub(ghToken).then((ok) => { if (gh) gh.textContent = ok ? 'GitHub connected — future logs will also sync to your personal repo.' : 'GitHub sign-in worked, but linking it to your club account failed — try Connect GitHub again.'; });
+  } else if (ghToken) {
+    // GitHub authorised, but no club login yet: stash the one-time token and
+    // claim it right after the member logs in with their club code.
+    localStorage.setItem('arc_gh_token', ghToken);
+    if (gh) gh.textContent = 'GitHub authorised — now log in with your club code to link it to your club account.';
+    $('#loginOverlay').classList.remove('hidden');
+  }
+  // Clean the one-time token out of the address bar.
+  window.history.replaceState({}, '', window.location.pathname);
+}
 
 loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class="error">Failed to load dashboard data: ' + esc(err.message) + '. Serve the frontend folder over HTTP (see data.js) or deploy to GitHub Pages.</p>'; });
 
@@ -178,6 +210,9 @@ loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class
 // Lottie needs an authored .json animation file and adds ~77 KB gz for no
 // gain over GSAP/canvas here; Three.js (~150 KB+) is overkill — a 2D canvas
 // particle field gives the same vibe at a fraction of the weight.
+// v3 additions: scroll progress bar, pointer-follow glow, hero parallax,
+// tab-switch pop animation. All of them degrade to nothing when their
+// element or the pointer is unavailable — no content depends on them.
 (function () {
   const reduced = (window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false);
   const finePointer = (window.matchMedia ? window.matchMedia('(pointer: fine)').matches : false);
@@ -241,9 +276,13 @@ loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class
       els.forEach((el) => io.observe(el));
     }
     if (window.gsap && !reduced) {
-      gsap.from('.hero-logo', { scale: .7, opacity: 0, duration: 1, ease: 'back.out(1.6)' });
+      gsap.from('.hero-logo-wrap', { scale: .7, opacity: 0, duration: 1, ease: 'back.out(1.6)' });
+      gsap.from('.hero-giant', { opacity: 0, duration: 1.4, ease: 'power2.out' });
+      gsap.from('.hero-eyebrow', { y: -12, opacity: 0, duration: .6, ease: 'power2.out', delay: .1 });
       gsap.from('.hero-line', { y: 40, opacity: 0, duration: .8, stagger: .12, ease: 'power3.out', delay: .15 });
       gsap.from('.hero-sub, .hero-cta', { y: 20, opacity: 0, duration: .7, stagger: .1, ease: 'power2.out', delay: .4 });
+      gsap.from('.counter', { y: 24, opacity: 0, duration: .6, stagger: .08, ease: 'power2.out', delay: .55 });
+      gsap.from('.scroll-cue', { opacity: 0, duration: .8, delay: 1 });
     }
   }
 
@@ -300,8 +339,57 @@ loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class
     })();
   }
 
+  // Scroll progress bar — thin red gradient at the very top of the page.
+  function bindScrollProgress() {
+    const bar = document.getElementById('scrollbar'); if (!bar) return;
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+    };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
+
+  // Pointer-follow glow + hero parallax (fine pointers, no reduced motion).
+  // Applied to wrappers, never to the elements GSAP animates, so the two
+  // never fight. The glow div is display:none on touch (see styles.css).
+  function bindHeroParallax() {
+    if (!finePointer || reduced) return;
+    const glow = document.getElementById('glow');
+    const wrap = document.querySelector('.hero-logo-wrap');
+    const giant = document.querySelector('.hero-giant');
+    let gx = -260, gy = -260, tx = -260, ty = -260;
+    document.addEventListener('pointermove', (e) => { tx = e.clientX - 260; ty = e.clientY - 260; });
+    (function loop() {
+      gx += (tx - gx) * .08; gy += (ty - gy) * .08;
+      if (glow) { glow.style.left = gx + 'px'; glow.style.top = gy + 'px'; }
+      requestAnimationFrame(loop);
+    })();
+    const hero = document.querySelector('.hero'); if (!hero || !wrap) return;
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
+      wrap.style.transform = 'translate(' + (dx * 14).toFixed(1) + 'px,' + (dy * 10).toFixed(1) + 'px)';
+      if (giant) giant.style.marginLeft = (dx * -18).toFixed(1) + 'px';
+    });
+    hero.addEventListener('pointerleave', () => { wrap.style.transform = ''; if (giant) giant.style.marginLeft = ''; });
+  }
+
+  // Tab-switch pop: re-animate the newly shown tab's cards on every switch
+  // so sections never just blink in. Pure CSS animation; removing the class
+  // first (with a reflow) lets it re-run on repeat visits.
+  function bindTabPop() {
+    const tabs = document.getElementById('tabs'); if (!tabs) return;
+    tabs.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]'); if (!btn) return;
+      const section = document.getElementById('tab-' + btn.dataset.tab); if (!section) return;
+      section.querySelectorAll('.card, .resource, .log').forEach((el) => {
+        el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      });
+    });
+  }
+
   // Re-run reveal/bars/ticker after data renders (renderAll is async).
   const dataReady = setInterval(() => { if (window.DATA || DATA) { clearInterval(dataReady); buildTicker(); renderEvalBars(); revealAll(); } }, 120);
   setTimeout(() => clearInterval(dataReady), 8000);
-  bindTilt(); bindCursor(); bindParticles();
+  bindTilt(); bindCursor(); bindParticles(); bindScrollProgress(); bindHeroParallax(); bindTabPop();
 })();
