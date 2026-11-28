@@ -170,8 +170,18 @@ app.get('/auth/github/callback', ah(async (req, res) => {
 }));
 
 // Claim a GitHub login into a club member account (after club-code login).
+// Body: { githubUsername, githubToken?, logRepo? } — or { gh_token } to claim
+// the one-time GitHub session created by /auth/github/callback, which the
+// frontend receives as ?github=connected&gh_token=… and hands back here.
 app.post('/api/github/link', auth, ah(async (req, res) => {
-  const { githubUsername, githubToken, logRepo } = req.body || {};
+  let { githubUsername, githubToken, logRepo } = req.body || {};
+  if (req.body && req.body.gh_token) {
+    const ghSession = await store.getSession(req.body.gh_token);
+    if (!ghSession || !ghSession.githubUsername) return res.status(400).json({ error: 'GitHub sign-in expired — connect GitHub again.' });
+    githubUsername = ghSession.githubUsername;
+    githubToken = ghSession.githubToken || githubToken || null;
+    await store.deleteSession(req.body.gh_token); // one-time claim
+  }
   if (!githubUsername) return res.status(400).json({ error: 'GitHub username is required.' });
   const all = await store.getUsers();
   const user = all.find((u) => u.name === req.session.name);
