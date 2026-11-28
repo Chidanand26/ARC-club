@@ -81,24 +81,38 @@ git push -u origin main
    deploy the backend (step 3) and set `window.ARC_API_BASE` in
    `frontend/app.js` to your backend URL.
 
-### 3. Backend → Render free tier (free)
-1. https://render.com → New → **Web Service** → connect the `ARC-club` repo.
-2. Root Directory: `server`. Build Command: `npm install`. Start Command: `npm start`.
-3. Environment variables (Render → Environment): copy the names from
-   `.env.example` — `FRONTEND_URL` (your GitHub Pages URL), `SESSION_SECRET`
-   (a long random string, e.g. `openssl rand -hex 32`), and the GitHub
-   OAuth values from step 4.
-4. Note the backend URL, e.g. `https://arc-club-api.onrender.com`, and set
-   `window.ARC_API_BASE = 'https://arc-club-api.onrender.com'` at the top
-   of `frontend/app.js`, then push again. (Render free tier sleeps after
-   inactivity — the first request after a pause can take ~30 s.)
+### 3. Backend → Vercel Hobby + Upstash Redis Free (free, no card)
+> Render was tried first and rejected: it requires a credit card even for
+> its free plan (a $1 temporary authorisation). Vercel Hobby and Upstash
+> Redis Free both need no card.
+>
+> Why Redis: Vercel runs the backend as serverless functions with an
+> ephemeral filesystem, so the old JSON-file storage would be wiped on
+> every request. `server/store.js` keeps all data (members, logs, login
+> sessions) in Upstash Redis when `UPSTASH_REDIS_REST_URL` /
+> `UPSTASH_REDIS_REST_TOKEN` are set, and falls back to local JSON files
+> only when they are not set (local dev).
+1. https://console.upstash.com → sign up (GitHub) → create a **Redis**
+   database on the Free tier → copy its **REST URL** and **REST Token**.
+2. https://vercel.com → sign up with GitHub (Hobby plan — do not add a
+   payment method) → **Add New → Project** → import `Chidanand26/ARC-club`.
+   Root Directory: `server`. Framework Preset: **Other**. No build command.
+3. Environment variables (Vercel → Project → Settings → Environment
+   Variables): copy the names from `.env.example` — `FRONTEND_URL` (your
+   GitHub Pages URL), `SESSION_SECRET` (a long random string, e.g.
+   `openssl rand -hex 32`), `UPSTASH_REDIS_REST_URL`,
+   `UPSTASH_REDIS_REST_TOKEN`, and the GitHub OAuth values from step 4.
+4. Deploy. Note the backend URL, e.g. `https://arc-club-api.vercel.app`,
+   and set `window.ARC_API_BASE = 'https://arc-club-api.vercel.app'` at
+   the top of `frontend/app.js`, then push again. (Vercel scales to zero —
+   the first request after idle takes a few seconds while Express boots.)
 
 ### 4. GitHub OAuth App (for "Sign in with GitHub" + log sync)
 1. GitHub → your profile → **Settings → Developer settings → OAuth Apps → New OAuth App**.
 2. Application name: `ARC Club Dashboard`. Homepage URL: your frontend URL
    (e.g. `https://chidanand26.github.io/ARC-club/`).
    Authorization callback URL: `<your-backend-url>/auth/github/callback`
-   (e.g. `https://arc-club-api.onrender.com/auth/github/callback`).
+   (e.g. `https://arc-club-api.vercel.app/auth/github/callback`).
 3. Copy the **Client ID** and generate a **Client Secret**; put them in the
    backend as `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and set
    `GITHUB_CALLBACK_URL` to the callback URL above.
