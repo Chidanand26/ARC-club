@@ -1,0 +1,7 @@
+# Dependencies and local secrets — never commit these.
+node_modules/
+.env
+server/.env
+server/data/*.json
+!server/data/.gitkeep
+.DS_Store
