@@ -1,0 +1,29 @@
+name: Deploy frontend to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: ['frontend/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate data.json
+        run: python3 -c "import json; d=json.load(open('frontend/data.json')); print('core:', len(d['coreLevels']), 'domains:', len(d['domainPaths']), 'members:', sum(len(t['members']) for t in d['teams']))"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend
+      - id: deployment
+        uses: actions/deploy-pages@v4
