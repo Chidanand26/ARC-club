@@ -82,6 +82,9 @@ app.post('/api/login', ah(async (req, res) => {
 
 // First admin bootstrap: only works while no admin exists yet.
 // Body: { name, code } — name must be a member; they become Admin.
+// Opening /api/admin/bootstrap in a browser sends a GET, but bootstrap is
+// POST-only — explain that instead of Express's bare "Cannot GET".
+app.get('/api/admin/bootstrap', (req, res) => res.status(405).json({ error: 'Use POST with { name, code } — or open the admin page at /admin.html on the dashboard site.' }));
 app.post('/api/admin/bootstrap', ah(async (req, res) => {
   const all = await store.getUsers();
   if (all.some((u) => u.role === 'Admin')) return res.status(403).json({ error: 'An admin already exists.' });
