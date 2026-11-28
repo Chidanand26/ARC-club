@@ -1,6 +1,7 @@
-// ARC Club Dashboard — backend (Node.js + Express, no database needed).
-// Storage: JSON files under ./data (logs.json, users.json). Swap for a real
-// database later if the club outgrows files — the API shape stays the same.
+// ARC Club Dashboard — backend (Node.js + Express).
+// Storage: Upstash Redis on Vercel (serverless), JSON files + in-memory
+// sessions as a local-dev fallback — see store.js. The serverless
+// filesystem is ephemeral, so JSON files must NOT be the production store.
 //
 // Auth (two routes, either works):
 //  1. Club-issued codes (fallback, works with zero config): an admin sets a
@@ -21,70 +22,39 @@
 //  fails, the log is still saved in the club dashboard and the response
 //  says syncedToGithub: false — sync failure never loses a log.
 //
-// Run:  cp ../.env.example .env   (fill in values)  →  npm install  →  npm start
-// Env:  PORT (default 3000), FRONTEND_URL, SESSION_SECRET,
-//       GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_CALLBACK_URL
+// Run locally:  cp ../.env.example server/.env (fill in values) → npm install → npm start
+// Deploy: Vercel Hobby + Upstash Redis Free (see README.md) — no card needed.
+// Env:  PORT (default 3000), FRONTEND_URL, SESSION_SECRET (accepted, currently unused —
+//       sessions are random tokens, not signed; kept for future signed sessions),
+//       GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_CALLBACK_URL,
+//       UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
+const store = require('./store');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:8080';
-const DATA_DIR = path.join(__dirname, 'data');
-fs.mkdirSync(DATA_DIR, { recursive: true });
 
 app.use(cors({ origin: FRONTEND_URL, credentials: true }));
 app.use(express.json());
 
-// ---------- tiny JSON-file store ----------
-function readJson(file, fallback) {
-  try { return JSON.parse(fs.readFileSync(path.join(DATA_DIR, file), 'utf8')); } catch { return fallback; }
-}
-function writeJson(file, data) {
-  fs.writeFileSync(path.join(DATA_DIR, file), JSON.stringify(data, null, 2));
-}
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const newToken = () => crypto.randomBytes(32).toString('hex');
 
-// Members seed — names/domains only, NO passwords, NO GitHub usernames.
-// GitHub usernames are added when each member connects GitHub themselves.
-// Roles: the first admin is bootstrapped by POST /api/admin/bootstrap.
-const MEMBERS = [
-  { name: 'Adarsh', domain: 'Mechanical Design and CAD' },
-  { name: 'Amogh', domain: 'Drones and Autonomous Navigation' },
-  { name: 'Anurag', domain: 'Perception' },
-  { name: 'Chidanand', domain: 'Perception' },
-  { name: 'Farah', domain: 'Mechanical Design and CAD' },
-  { name: 'Gajanan', domain: 'Mechanical Design and CAD' },
-  { name: 'Lakshmi', domain: 'Drones and Autonomous Navigation' },
-  { name: 'Mrutyunjay', domain: 'Electronics and Embedded Systems' },
-  { name: 'Nisha', domain: 'Mechanical Design and CAD' },
-  { name: 'Pavanashree', domain: 'Electronics and Embedded Systems' },
-  { name: 'Prithvi', domain: 'Control Systems and Mechatronics' },
-  { name: 'Sampoorna', domain: 'Control Systems and Mechatronics' },
-  { name: 'Shlok', domain: 'ROS, Simulation and Digital Twin' },
-  { name: 'Soumya', domain: 'ROS, Simulation and Digital Twin' },
-  { name: 'Srija', domain: 'Electronics and Embedded Systems' },
-  { name: 'Srushti', domain: 'AI and Machine Learning' },
-  { name: 'Sujal', domain: 'Drones and Autonomous Navigation' },
-  { name: 'Supriya', domain: 'AI and Machine Learning' },
-];
-if (!fs.existsSync(path.join(DATA_DIR, 'users.json'))) {
-  writeJson('users.json', MEMBERS.map((m) => ({ ...m, role: 'Member', codeHash: null, githubUsername: null, logRepo: null })));
-}
-const users = () => readJson('users.json', []);
-const saveUsers = (u) => writeJson('users.json', u);
-const sessions = new Map(); // token -> { name, role, githubUsername, githubToken }
+// Express 4 does not forward rejected promises from async handlers, so
+// wrap them: a store failure becomes a 500 instead of a hung request.
+const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-function auth(req, res, next) {
-  const token = (req.headers.authorization || '').replace(/^Bearer /, '');
-  const s = sessions.get(token);
-  if (!s) return res.status(401).json({ error: 'Not logged in.' });
-  req.session = s; req.token = token; next();
+async function auth(req, res, next) {
+  try {
+    const token = (req.headers.authorization || '').replace(/^Bearer /, '');
+    const s = await store.getSession(token);
+    if (!s) return res.status(401).json({ error: 'Not logged in.' });
+    req.session = s; req.token = token; next();
+  } catch (err) { next(err); }
 }
 function requireAdmin(req, res, next) {
   if (req.session.role !== 'Admin') return res.status(403).json({ error: 'Admin only.' });
@@ -92,59 +62,64 @@ function requireAdmin(req, res, next) {
 }
 
 app.get('/api/health', (req, res) => res.json({ ok: true, githubConfigured: !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) }));
-app.get('/api/members', (req, res) => res.json(users().map(({ name, domain, role, githubUsername }) => ({ name, domain, role, githubUsername }))));
+app.get('/api/members', ah(async (req, res) => {
+  const all = await store.getUsers();
+  res.json(all.map(({ name, domain, role, githubUsername }) => ({ name, domain, role, githubUsername })));
+}));
 
 // ---------- club-code login ----------
-app.post('/api/login', (req, res) => {
+app.post('/api/login', ah(async (req, res) => {
   const { name, code } = req.body || {};
-  const user = users().find((u) => u.name === name);
+  const all = await store.getUsers();
+  const user = all.find((u) => u.name === name);
   if (!user || !user.codeHash || user.codeHash !== hash(code || '')) {
     return res.status(401).json({ error: 'Wrong code, or no code has been issued for this member yet. Ask a Mentor or the Captain.' });
   }
   const token = newToken();
-  sessions.set(token, { name: user.name, role: user.role, githubUsername: user.githubUsername, githubToken: null });
+  await store.setSession(token, { name: user.name, role: user.role, githubUsername: user.githubUsername, githubToken: null });
   res.json({ name: user.name, role: user.role, token, githubConnected: false });
-});
+}));
 
 // First admin bootstrap: only works while no admin exists yet.
 // Body: { name, code } — name must be a member; they become Admin.
-app.post('/api/admin/bootstrap', (req, res) => {
-  const all = users();
+app.post('/api/admin/bootstrap', ah(async (req, res) => {
+  const all = await store.getUsers();
   if (all.some((u) => u.role === 'Admin')) return res.status(403).json({ error: 'An admin already exists.' });
   const { name, code } = req.body || {};
   const user = all.find((u) => u.name === name);
   if (!user || !code) return res.status(400).json({ error: 'Valid member name and a code are required.' });
-  user.role = 'Admin'; user.codeHash = hash(code); saveUsers(all);
+  user.role = 'Admin'; user.codeHash = hash(code); await store.saveUsers(all);
   res.json({ ok: true, message: 'Admin created. Use the Admin tab to set codes for everyone else.' });
-});
+}));
 
-app.post('/api/admin/set-code', auth, requireAdmin, (req, res) => {
+app.post('/api/admin/set-code', auth, requireAdmin, ah(async (req, res) => {
   const { name, code, role } = req.body || {};
-  const all = users();
+  const all = await store.getUsers();
   const user = all.find((u) => u.name === name);
   if (!user || !code) return res.status(400).json({ error: 'Valid member name and a code are required.' });
   user.codeHash = hash(code);
   if (['Member', 'Lead', 'Admin'].includes(role)) user.role = role;
-  saveUsers(all);
+  await store.saveUsers(all);
   res.json({ ok: true });
-});
+}));
 
-app.post('/api/admin/add-member', auth, requireAdmin, (req, res) => {
+app.post('/api/admin/add-member', auth, requireAdmin, ah(async (req, res) => {
   const { name, domain } = req.body || {};
   if (!name || !domain) return res.status(400).json({ error: 'Name and domain are required.' });
-  const all = users();
+  const all = await store.getUsers();
   if (all.some((u) => u.name === name)) return res.status(400).json({ error: 'Member already exists.' });
   all.push({ name, domain, role: 'Member', codeHash: null, githubUsername: null, logRepo: null });
-  saveUsers(all); res.json({ ok: true });
-});
+  await store.saveUsers(all); res.json({ ok: true });
+}));
 
-app.post('/api/admin/remove-member', auth, requireAdmin, (req, res) => {
+app.post('/api/admin/remove-member', auth, requireAdmin, ah(async (req, res) => {
   const { name } = req.body || {};
-  saveUsers(users().filter((u) => u.name !== name));
+  const all = await store.getUsers();
+  await store.saveUsers(all.filter((u) => u.name !== name));
   res.json({ ok: true });
-});
+}));
 
-app.post('/api/logout', auth, (req, res) => { sessions.delete(req.token); res.json({ ok: true }); });
+app.post('/api/logout', auth, ah(async (req, res) => { await store.deleteSession(req.token); res.json({ ok: true }); }));
 
 // ---------- GitHub OAuth ----------
 // 1. Frontend goes to GET /auth/github  →  redirect to github.com/login/oauth/authorize
@@ -167,7 +142,7 @@ app.get('/auth/github', (req, res) => {
   res.redirect('https://github.com/login/oauth/authorize?' + params.toString());
 });
 
-app.get('/auth/github/callback', async (req, res) => {
+app.get('/auth/github/callback', ah(async (req, res) => {
   const { code } = req.query;
   if (!code) return res.status(400).send('GitHub login failed: no code returned.');
   try {
@@ -186,43 +161,45 @@ app.get('/auth/github/callback', async (req, res) => {
     // the link in a short-lived session keyed by the GitHub username and
     // let the frontend claim it via POST /api/github/link.
     const token = newToken();
-    sessions.set(token, { name: gh.login, role: 'Member', githubUsername: gh.login, githubToken: tokenData.access_token, githubOnly: true });
+    await store.setSession(token, { name: gh.login, role: 'Member', githubUsername: gh.login, githubToken: tokenData.access_token, githubOnly: true });
     const returnTo = (req.query.state || '').includes('|') ? (req.query.state || '').split('|')[1] : FRONTEND_URL;
     res.redirect(returnTo + (returnTo.includes('?') ? '&' : '?') + 'github=connected&gh_token=' + token);
   } catch (err) {
     res.status(500).send('GitHub login failed: ' + err.message);
   }
-});
+}));
 
 // Claim a GitHub login into a club member account (after club-code login).
-app.post('/api/github/link', auth, (req, res) => {
+app.post('/api/github/link', auth, ah(async (req, res) => {
   const { githubUsername, githubToken, logRepo } = req.body || {};
   if (!githubUsername) return res.status(400).json({ error: 'GitHub username is required.' });
-  const all = users();
+  const all = await store.getUsers();
   const user = all.find((u) => u.name === req.session.name);
   if (!user) return res.status(404).json({ error: 'Member not found.' });
   user.githubUsername = githubUsername;
   user.logRepo = logRepo || `${githubUsername}/arc-logs`;
-  saveUsers(all);
+  await store.saveUsers(all);
   req.session.githubUsername = githubUsername;
   req.session.githubToken = githubToken || req.session.githubToken || null;
+  await store.setSession(req.token, req.session);
   res.json({ ok: true, logRepo: user.logRepo });
-});
+}));
 
 // ---------- daily logs ----------
-app.get('/api/logs', (req, res) => {
-  const logs = readJson('logs.json', []);
+app.get('/api/logs', ah(async (req, res) => {
+  const logs = await store.getLogs();
   const { member, domain, q } = req.query;
   res.json(logs.filter((l) => (!member || l.member === member) && (!domain || l.domain === domain) && (!q || JSON.stringify(l).toLowerCase().includes(String(q).toLowerCase()))));
-});
+}));
 
-app.post('/api/logs', auth, async (req, res) => {
+app.post('/api/logs', auth, ah(async (req, res) => {
   const { date, learned, implemented, problems, next } = req.body || {};
   if (!date || !learned || !implemented) return res.status(400).json({ error: 'Date, what you learned and what you implemented are required.' });
-  const user = users().find((u) => u.name === req.session.name) || { domain: '' };
+  const all = await store.getUsers();
+  const user = all.find((u) => u.name === req.session.name) || { domain: '' };
   const log = { id: crypto.randomUUID(), date, member: req.session.name, domain: user.domain, learned, implemented, problems: problems || '', next: next || '', syncedToGithub: false, createdAt: new Date().toISOString() };
-  const logs = readJson('logs.json', []);
-  logs.unshift(log); writeJson('logs.json', logs);
+  const logs = await store.getLogs();
+  logs.unshift(log); await store.saveLogs(logs);
   // Sync to the member's personal repo — best effort, never blocks saving.
   if (req.session.githubToken && user.githubUsername) {
     try {
@@ -235,13 +212,26 @@ app.post('/api/logs', auth, async (req, res) => {
       const body = { message: `ARC daily log ${date} — ${log.member}`, content };
       if (existing.ok) { const cur = await existing.json(); body.sha = cur.sha; }
       const put = await fetch(api, { method: 'PUT', headers, body: JSON.stringify(body) });
-      if (put.ok) { log.syncedToGithub = true; writeJson('logs.json', logs); }
+      if (put.ok) { log.syncedToGithub = true; await store.saveLogs(logs); }
       else { console.warn('GitHub log sync failed:', put.status, await put.text().catch(() => '')); }
     } catch (err) { console.warn('GitHub log sync failed:', err.message); }
   }
   res.status(201).json(log);
-});
+}));
 
 app.get('/', (req, res) => res.json({ ok: true, service: 'arc-club-server', docs: 'See README.md. Frontend lives in /frontend, deploy it to GitHub Pages.' }));
 
-app.listen(PORT, () => console.log(`ARC club server running on http://localhost:${PORT} (frontend: ${FRONTEND_URL})`));
+// Error handler for async store failures (see `ah` above).
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: 'Server error.' });
+});
+
+module.exports = app;
+
+// Only listen when run directly (node server.js). On Vercel, api/index.js
+// requires this module and Vercel invokes the exported app instead.
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`ARC club server running on http://localhost:${PORT} (frontend: ${FRONTEND_URL})`));
+}
