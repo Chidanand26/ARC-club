@@ -20,7 +20,7 @@
 
 <div class="backend-note" role="note">
   <span class="pulse-dot"></span>
-  <span><strong>Backend coming soon</strong> — GitHub log-sync needs the server deployed. Logs right now save in this browser only (localStorage). Deploy the server in <code>server/</code> to enable it.</span>
+  <span><strong>Backend live</strong> — log in with your club code or GitHub, and daily logs sync to the club server and your personal repo.</span>
 </div>
 
 <header class="topbar">
@@ -45,7 +45,7 @@
     <img class="logo-img modal-logo" src="assets/logo.png" alt="ARC logo" width="72" height="72">
     <h2>Log in to <span class="red">ARC</span></h2>
     <p class="muted">Club-issued logins only — no public sign-up. Your code is set by a Mentor or the Captain (Admin). If GitHub login is configured on this deployment, you can also sign in with GitHub.</p>
-    <p class="backend-note inline"><span class="pulse-dot"></span><span><strong>Backend coming soon</strong> — on this static site, codes and logs live in this browser only. Deploy the server to enable real multi-device login and GitHub log-sync.</span></p>
+    <p class="backend-note inline"><span class="pulse-dot"></span><span><strong>Backend live</strong> — log in with your club code or GitHub for real multi-device login and GitHub log-sync.</span></p>
     <label>Your name
       <select id="loginName"></select>
     </label>
@@ -147,7 +147,7 @@
   <section id="tab-logs" class="tab">
     <h2>Daily Logs</h2>
     <p class="muted">Log daily what you learned, implemented, problems faced, and what you plan next. Logs are stored in this browser on the static site — and, once the backend is deployed and you connect GitHub, also as a Markdown file in your personal repo, so your GitHub profile builds up with your real work.</p>
-    <p class="backend-note inline"><span class="pulse-dot"></span><span><strong>Backend coming soon</strong> — GitHub log-sync needs the server deployed. Right now logs save in this browser only (localStorage) and do not sync anywhere.</span></p>
+    <p class="backend-note inline"><span class="pulse-dot"></span><span><strong>Backend live</strong> — logs save to the club server, and sync to your personal repo once you connect GitHub.</span></p>
     <div id="logFormWrap">
       <form id="logForm">
         <label>Date <input type="date" id="logDate" required></label>
@@ -190,7 +190,7 @@
 <footer>
   <img class="logo-img footer-logo" src="assets/logo.png" alt="ARC logo" width="56" height="56">
   <p><strong>ARC</strong> — Automation &amp; Robotics Club, KLE Technological University, Hubballi · Built by ARC members, for ARC members · <a href="https://github.com/Chidanand26/ARC-club">github.com/Chidanand26/ARC-club</a></p>
-  <p class="muted small">Learning-path links were verified live on 28 Nov 2026. No member passwords or GitHub usernames are invented — members connect their own GitHub account. Backend (GitHub log-sync) coming soon — deploy the server to enable it.</p>
+  <p class="muted small">Learning-path links were verified live on 28 Nov 2026. No member passwords or GitHub usernames are invented — members connect their own GitHub account. Backend live — GitHub log-sync enabled via the Vercel server.</p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
