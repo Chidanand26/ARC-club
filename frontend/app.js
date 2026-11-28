@@ -1,0 +1,170 @@
+// ARC Dashboard — frontend app.
+// Content comes from data.json. Login/logs work in two modes:
+//  1. Backend mode: if window.ARC_API_BASE is set (e.g. your Render URL),
+//     login, logs and GitHub sync go through the /server API.
+//  2. Frontend-only mode (GitHub Pages with no backend): club-code login
+//     and daily logs are stored in this browser (localStorage). This is
+//     fine for a single device, but for real multi-device login run the
+//     backend — see README.md.
+window.ARC_API_BASE = window.ARC_API_BASE || ''; // e.g. 'https://arc-club-api.onrender.com'
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let DATA = null;
+let session = JSON.parse(localStorage.getItem('arc_session') || 'null');
+
+// ---------- data ----------
+async function loadData() {
+  const res = await fetch(window.ARC_DATA_URL || 'data.json');
+  if (!res.ok) throw new Error('Could not load data.json (' + res.status + ')');
+  DATA = await res.json();
+  renderAll();
+}
+function allMembers() {
+  const out = [];
+  DATA.teams.forEach((t) => t.members.forEach((m) => out.push({ ...m, domain: t.domain, slug: t.slug })));
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+function memberDomain(name) { const m = allMembers().find((x) => x.name === name); return m ? m.domain : ''; }
+
+// ---------- tabs ----------
+document.getElementById('tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-tab]'); if (!btn) return;
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('main .tab').forEach((s) => s.classList.toggle('active', s.id === 'tab-' + btn.dataset.tab));
+});
+
+// ---------- render ----------
+function renderAll() {
+  renderToday(); renderCore(); renderDomains(); renderMicroduck(); renderTeams(); renderLogs(); renderPlan(); renderAdmin(); fillNameSelects(); updateAuthUI();
+}
+function renderToday() {
+  $('#todayIntro').textContent = DATA.club.tagline + ' — Phase 0 Skillmax runs now to Dec 2026. Pick your core path, then your domain path.';
+  $('#todayCards').innerHTML = DATA.semesterPlan.map((p) => `<div class="card"><span class="tag">${esc(p.dates)}</span><h3>${esc(p.title)}</h3><p>${esc(p.goal)}</p><p class="muted small">${esc(p.gate)}</p></div>`).join('');
+  $('#todayNext').innerHTML = '<strong>Next step:</strong> ' + esc(DATA.microduck.roadmap[0].title) + ' — ' + esc(DATA.microduck.roadmap[0].detail);
+}
+function renderCore() {
+  $('#coreCards').innerHTML = DATA.coreLevels.map((l) => `<div class="card"><span class="badge">${esc(l.level)}</span><h3>${esc(l.name)}</h3><p class="muted">${esc(l.title)}</p><p>${esc(l.note)}</p><p><a href="${esc(l.url)}" target="_blank" rel="noopener">Open resource →</a></p></div>`).join('');
+}
+let activeDomain = DATA.domainPaths[0].slug;
+function renderDomains() {
+  $('#domainPicker').innerHTML = DATA.domainPaths.map((p) => `<button data-slug="${p.slug}" class="${p.slug === activeDomain ? 'active' : ''}">${esc(p.domain)}</button>`).join('');
+  const p = DATA.domainPaths.find((x) => x.slug === activeDomain);
+  $('#domainDetail').innerHTML = `<h3>${esc(p.domain)}</h3><p><span class="badge">★ Start Here: ${esc(p.startHere)}</span></p>${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}` +
+    p.resources.map((r) => `<div class="resource"><h4><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>${r.startHere ? ' <span class="badge">★ Start Here</span>' : ''}</h4><p class="muted small">${esc(r.provider)} · ${esc(r.level)} · ${esc(r.cost)}</p><p>${esc(r.why)}</p></div>`).join('');
+}
+document.getElementById('domainPicker').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-slug]'); if (!b) return;
+  activeDomain = b.dataset.slug; renderDomains();
+});
+function renderMicroduck() {
+  const m = DATA.microduck;
+  $('#microduckIntro').innerHTML = `<p><strong>${esc(m.subtitle)}</strong> (${esc(m.inspiration)}).</p><p>${esc(m.objective)}</p><ul>${m.philosophy.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  $('#capabilities').innerHTML = m.capabilities.map((c) => `<li>${esc(c.name)} <span class="tag">${esc(c.priority)}</span></li>`).join('');
+  $('#roadmap').innerHTML = m.roadmap.map((r) => `<li><strong>${esc(r.week)} — ${esc(r.title)}.</strong> ${esc(r.detail)} <em>${esc(r.milestone)}</em></li>`).join('');
+  $('#techStack').innerHTML = '<tr><th>Domain</th><th>Tools</th></tr>' + m.techStack.map((t) => `<tr><td>${esc(t.domain)}</td><td>${esc(t.tools)}</td></tr>`).join('');
+  $('#hardwareChecklist').innerHTML = m.hardwareChecklist.map((c) => `<li>${esc(c.requirement)} <span class="tag">${esc(c.responsible)}</span></li>`).join('');
+  $('#evaluation').innerHTML = '<tr><th>Criterion</th><th>Marks</th></tr>' + m.evaluation.map((e) => `<tr><td>${esc(e.criterion)}</td><td>${e.marks}</td></tr>`).join('') + '<tr><td><strong>Total</strong></td><td><strong>100</strong></td></tr>';
+  $('#rules').innerHTML = m.rules.map((r) => `<li>${esc(r)}</li>`).join('');
+  $('#repoStructure').textContent = m.repoStructure + '\n\n' + m.integrationNote;
+}
+function renderTeams() {
+  $('#teamsList').innerHTML = DATA.teams.map((t) => `<div class="card" style="margin-bottom:1rem"><h3>${esc(t.domain)}</h3><p class="muted small">Deliverables: ${t.deliverables.map(esc).join(' · ')}</p><p class="muted small">Final output: ${esc(t.finalOutput)}</p><ul>${t.members.map((m) => `<li><strong>${esc(m.name)}</strong> — ${esc(m.task)}</li>`).join('')}</ul></div>`).join('');
+}
+function renderPlan() {
+  $('#planCards').innerHTML = DATA.semesterPlan.map((p) => `<div class="card"><span class="tag">${esc(p.dates)}</span><h3>${esc(p.phase)}</h3><p>${esc(p.goal)}</p><p class="muted small">${esc(p.gate)}</p></div>`).join('');
+}
+
+// ---------- logs ----------
+function localLogs() { return JSON.parse(localStorage.getItem('arc_logs') || '[]'); }
+function saveLocalLog(log) { const logs = localLogs(); logs.unshift(log); localStorage.setItem('arc_logs', JSON.stringify(logs)); }
+async function fetchLogs() {
+  if (window.ARC_API_BASE) { try { const r = await fetch(window.ARC_API_BASE + '/api/logs'); if (r.ok) return await r.json(); } catch (e) { /* fall through to local */ } }
+  return localLogs();
+}
+async function renderLogs() {
+  const logs = await fetchLogs();
+  const fm = $('#logFilterMember').value, fd = $('#logFilterDomain').value, q = ($('#logSearch').value || '').toLowerCase();
+  const shown = logs.filter((l) => (!fm || l.member === fm) && (!fd || l.domain === fd) && (!q || JSON.stringify(l).toLowerCase().includes(q)));
+  $('#logsList').innerHTML = shown.length ? shown.map((l) => `<div class="log"><strong>${esc(l.member)}</strong> · ${esc(l.domain)} · ${esc(l.date)}${l.syncedToGithub ? ' · <span class="tag">synced to personal repo</span>' : ''}<p><strong>Learned:</strong> ${esc(l.learned)}</p><p><strong>Implemented:</strong> ${esc(l.implemented)}</p>${l.problems ? `<p><strong>Problems:</strong> ${esc(l.problems)}</p>` : ''}${l.next ? `<p><strong>Next:</strong> ${esc(l.next)}</p>` : ''}</div>`).join('') : '<p class="muted">No logs yet — be the first to log today.</p>';
+}
+function fillNameSelects() {
+  const members = allMembers();
+  $('#loginName').innerHTML = members.map((m) => `<option value="${esc(m.name)}">${esc(m.name)} — ${esc(m.domain)}</option>`).join('');
+  $('#logMember').innerHTML = members.map((m) => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join('');
+  $('#logFilterMember').innerHTML = '<option value="">All members</option>' + members.map((m) => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join('');
+  $('#logFilterDomain').innerHTML = '<option value="">All domains</option>' + DATA.teams.map((t) => `<option value="${esc(t.domain)}">${esc(t.domain)}</option>`).join('');
+  const today = new Date(); $('#logDate').value = today.toISOString().slice(0, 10);
+}
+$('#logForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const log = { date: $('#logDate').value, member: $('#logMember').value, domain: memberDomain($('#logMember').value), learned: $('#logLearned').value.trim(), implemented: $('#logImplemented').value.trim(), problems: $('#logProblems').value.trim(), next: $('#logNext').value.trim(), syncedToGithub: false, createdAt: new Date().toISOString() };
+  let synced = false;
+  if (window.ARC_API_BASE && session && session.githubConnected) {
+    try { const r = await fetch(window.ARC_API_BASE + '/api/logs', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.token }, body: JSON.stringify(log) }); if (r.ok) { const out = await r.json(); synced = !!out.syncedToGithub; log.syncedToGithub = synced; } } catch (err) { /* fall through */ }
+  }
+  if (!window.ARC_API_BASE || !session) saveLocalLog(log);
+  $('#logStatus').textContent = synced ? 'Saved — and synced to your personal GitHub repo.' : 'Saved in the club dashboard.' + (session && session.githubConnected ? ' (GitHub sync failed — check the backend.)' : ' Connect GitHub to also sync it to your personal repo.');
+  e.target.reset(); fillNameSelects(); renderLogs();
+});
+['logFilterMember', 'logFilterDomain', 'logSearch'].forEach((id) => document.getElementById(id).addEventListener('input', renderLogs));
+
+// ---------- auth: club code (fallback) + GitHub OAuth ----------
+function updateAuthUI() {
+  const chip = $('#userChip');
+  if (session) { chip.textContent = session.name + ' · ' + session.role + (session.githubConnected ? ' · GitHub connected' : ''); chip.classList.remove('hidden'); $('#loginBtn').classList.add('hidden'); $('#logoutBtn').classList.remove('hidden'); if (session.role === 'Admin') $('#adminTab').classList.remove('hidden'); }
+  else { chip.classList.add('hidden'); $('#loginBtn').classList.remove('hidden'); $('#logoutBtn').classList.add('hidden'); $('#adminTab').classList.add('hidden'); }
+}
+$('#loginBtn').addEventListener('click', () => $('#loginOverlay').classList.remove('hidden'));
+$('#closeLogin').addEventListener('click', () => $('#loginOverlay').classList.add('hidden'));
+$('#logoutBtn').addEventListener('click', () => { session = null; localStorage.removeItem('arc_session'); updateAuthUI(); });
+$('#doLogin').addEventListener('click', async () => {
+  const name = $('#loginName').value, code = $('#loginCode').value;
+  const err = $('#loginError');
+  if (window.ARC_API_BASE) {
+    try { const r = await fetch(window.ARC_API_BASE + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, code }) }); if (r.ok) { session = await r.json(); localStorage.setItem('arc_session', JSON.stringify(session)); $('#loginOverlay').classList.add('hidden'); updateAuthUI(); renderAdmin(); return; } const d = await r.json().catch(() => ({})); err.textContent = d.error || 'Login failed.'; err.classList.remove('hidden'); return; } catch (e) { /* fall through to local check */ }
+  }
+  // Frontend-only fallback: codes are set by an admin in the Admin tab and
+  // stored (hashed) in this browser. First run: the first admin sets a code.
+  const codes = JSON.parse(localStorage.getItem('arc_codes') || '{}');
+  const hash = await sha256(code);
+  if (codes[name] && codes[name].hash === hash) { session = { name, role: codes[name].role || 'Member', token: 'local', githubConnected: false }; localStorage.setItem('arc_session', JSON.stringify(session)); $('#loginOverlay').classList.add('hidden'); updateAuthUI(); renderAdmin(); }
+  else if (!codes[name] && Object.keys(codes).length === 0) { err.textContent = 'No admin code exists yet — use the Admin tab to set the first Mentor/Captain code.'; err.classList.remove('hidden'); }
+  else { err.textContent = 'Wrong code, or no code has been issued for this member yet. Ask a Mentor or the Captain.'; err.classList.remove('hidden'); }
+});
+async function sha256(text) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)); return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
+$('#githubLogin').addEventListener('click', () => {
+  if (!window.ARC_API_BASE) { alert('GitHub login needs the backend configured. Set window.ARC_API_BASE in app.js to your deployed backend URL (see README.md), or use a club-issued code for now.'); return; }
+  window.location.href = window.ARC_API_BASE + '/auth/github';
+});
+$('#connectGithub').addEventListener('click', () => {
+  if (!session) { alert('Log in first, then connect GitHub.'); return; }
+  if (!window.ARC_API_BASE) { alert('GitHub sync needs the backend configured. Set window.ARC_API_BASE in app.js to your deployed backend URL (see README.md).'); return; }
+  window.location.href = window.ARC_API_BASE + '/auth/github?returnTo=' + encodeURIComponent(window.location.href);
+});
+
+// ---------- admin (local fallback; server-backed when ARC_API_BASE is set) ----------
+function renderAdmin() {
+  const panel = $('#adminPanel'); if (!panel) return;
+  const members = allMembers();
+  const codes = JSON.parse(localStorage.getItem('arc_codes') || '{}');
+  panel.innerHTML = '<p class="muted">Set a club-issued login code per member. Do not invent passwords — give each code to that member privately, once.</p>' +
+    members.map((m) => { const c = codes[m.name]; return `<div class="card" style="margin-bottom:.6rem"><strong>${esc(m.name)}</strong> · ${esc(m.domain)} · ${c ? 'CODE SET (' + esc(c.role || 'Member') + ')' : 'NO CODE'}<div class="row"><input type="password" placeholder="New code for ${esc(m.name)}" data-code-for="${esc(m.name)}"><select data-role-for="${esc(m.name)}"><option>Member</option><option>Lead</option><option>Admin</option></select><button class="btn primary" data-set-code="${esc(m.name)}">Set code</button></div></div>`; }).join('');
+  panel.querySelectorAll('[data-set-code]').forEach((b) => b.addEventListener('click', async () => {
+    const name = b.dataset.setCode;
+    const input = panel.querySelector(`[data-code-for="${CSS.escape(name)}"]`);
+    const roleSel = panel.querySelector(`[data-role-for="${CSS.escape(name)}"]`);
+    if (!input.value) { alert('Enter a code first.'); return; }
+    const codes2 = JSON.parse(localStorage.getItem('arc_codes') || '{}');
+    codes2[name] = { hash: await sha256(input.value), role: roleSel.value };
+    localStorage.setItem('arc_codes', JSON.stringify(codes2));
+    alert('Code set for ' + name + ' (' + roleSel.value + '). Give it to them privately — do not post it in a group chat.');
+    renderAdmin();
+  }));
+}
+
+// Handle GitHub OAuth return: backend redirects to /?github=connected
+const params = new URLSearchParams(window.location.search);
+if (params.get('github') === 'connected' && session) { session.githubConnected = true; localStorage.setItem('arc_session', JSON.stringify(session)); const gh = $('#githubStatus'); if (gh) gh.textContent = 'GitHub connected — future logs will also sync to your personal repo.'; }
+
+loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class="error">Failed to load dashboard data: ' + esc(err.message) + '. Serve the frontend folder over HTTP (see data.js) or deploy to GitHub Pages.</p>'; });

@@ -1,0 +1,222 @@
+{
+  "club": {
+    "name": "ARC",
+    "fullName": "Automation & Robotics Club",
+    "institution": "KLE Technological University, Hubballi",
+    "department": "Department of Automation & Robotics",
+    "repo": "https://github.com/Chidanand26/ARC-club",
+    "tagline": "Built by ARC members. For ARC members."
+  },
+  "coreLevels": [
+    {"level": "LVL 1", "title": "The Math", "name": "Immersive Linear Algebra", "url": "https://immersivemath.com/ila/index.html", "short": "https://lnkd.in/gMCxW_qc", "note": "Interactive linear algebra — the maths every robot needs."},
+    {"level": "LVL 2", "title": "Electronics", "name": "Falstad Circuit Simulator", "url": "https://falstad.com/circuit", "short": "https://lnkd.in/gg_VMHdg", "note": "Play with circuits in the browser before you build them."},
+    {"level": "LVL 3", "title": "Mechanics", "name": "Gears, by Bartosz Ciechanowski", "url": "https://ciechanow.ski/gears", "short": "https://lnkd.in/gWbdBG6h", "note": "How gears actually work, visually."},
+    {"level": "LVL 4", "title": "Moving an Arm", "name": "Inverse Kinematics (Quaternion CCDIK), Sublucid Geometry", "url": "https://zalo.github.io/blog/inverse-kinematics", "short": "https://lnkd.in/gJ3YmepV", "note": "Make an arm reach where you tell it to."},
+    {"level": "LVL 5", "title": "How Robots Know Where They Are", "name": "How a Kalman Filter Works, in Pictures", "url": "https://bzarg.com/p/how-a-kalman-filter-works-in-pictures/", "short": "https://lnkd.in/g8FvCePv", "note": "State estimation, explained with pictures."},
+    {"level": "LVL 6", "title": "Planning & Simulation", "name": "MuJoCo Demo", "url": "https://zalo.github.io/mujoco_wasm", "short": "https://lnkd.in/gHBGUcDz", "note": "Live 3D physics in the browser — Humanoid, Cassie, Hand and more."},
+    {"level": "LVL 7", "title": "Robots That Learn", "name": "Karpathy ConvNetJS Deep Q-Learning demo", "url": "https://cs.stanford.edu/people/karpathy/convnetjs/demo/rldemo.html", "short": "https://lnkd.in/gWyvrU8n", "note": "Watch a robot learn to move by trial and error."},
+    {"level": "BOSS", "title": "Real Robot Data", "name": "LeRobot Visualize Dataset", "url": "https://huggingface.co/spaces/lerobot/visualize_dataset", "short": "https://lnkd.in/gZiF-b-z", "note": "Real robot data — what the pros actually train on."}
+  ],
+  "semesterPlan": [
+    {"phase": "Phase 0 — Skillmax", "dates": "Now – Dec 2026", "title": "Skillmax", "goal": "Every member studies the 8 core learning paths and their domain path, so they are ready to get their hands dirty.", "gate": "Gate: proficiency on the core paths, not attendance. No full robot yet."},
+    {"phase": "Phase 1 — MicroDuck", "dates": "Jan – May 2027", "title": "MicroDuck — our first project", "goal": "Simulation-first miniature bipedal autonomous robot. One robot, built by the whole club in domain sub-teams, demonstrated in simulation.", "gate": "Gate: virtual MicroDuck stands, walks, detects obstacles and navigates in simulation."},
+    {"phase": "Phase 2 — ARC Yard", "dates": "Next semester", "title": "ARC Yard — the small world", "goal": "In a 7x7 ft MoCap workspace, the AMRs, drones, arms and humanoid all communicate on one shared map. The arms are already almost ready — do NOT rebuild them. A quadruped bot is built in this phase as the rough-terrain scout.", "gate": "Gate: live demo of all robots — AMRs, drones, arms, humanoid AND quadruped — working together in the yard."},
+    {"phase": "Phase 3 — Big Humanoid", "dates": "~1 year after the Yard", "title": "Big Humanoid", "goal": "A full-size humanoid. The long, big project — stated clearly as a year-long goal, not a one-semester promise.", "gate": "Gate: a walking full-size humanoid, built on everything learned in Phases 0–2."}
+  ],
+  "microduck": {
+    "name": "MicroDuck",
+    "subtitle": "Simulation-first miniature bipedal autonomous robot",
+    "inspiration": "Pollen Robotics MicroDuck-inspired, open-source-inspired design",
+    "objective": "Design and develop a miniature intelligent bipedal robot capable of balancing, walking, detecting objects, navigating its environment and responding to commands.",
+    "philosophy": [
+      "No hardware purchase during the initial development phase.",
+      "Every domain develops independently, with documented interfaces.",
+      "All subsystems must have documented interfaces before integration.",
+      "Final integration happens after individual milestones are achieved.",
+      "By the time hardware is bought, mechanical design, PCB, firmware, control, perception and simulation must already be ready."
+    ],
+    "capabilities": [
+      {"name": "Stand upright and maintain balance", "priority": "First priority"},
+      {"name": "Walk forward and backward", "priority": "First priority"},
+      {"name": "Turn left and right", "priority": "Core"},
+      {"name": "Detect obstacles using a camera", "priority": "Core"},
+      {"name": "Recognise and track objects", "priority": "Core"},
+      {"name": "Navigate a small environment", "priority": "Core"},
+      {"name": "Respond to basic voice or software commands", "priority": "Core"},
+      {"name": "Recover balance after small disturbances", "priority": "Advanced target"}
+    ],
+    "roadmap": [
+      {"week": "Week 1", "title": "Research and fundamentals", "detail": "Every member studies their domain, understands the robot architecture and submits a technical research document.", "milestone": "Milestone 1: Research completed"},
+      {"week": "Week 2", "title": "Architecture and initial design", "detail": "CAD skeleton, electronics block diagram, control model, ROS architecture and simulation environment setup.", "milestone": "Milestone 2: System architecture approved"},
+      {"week": "Weeks 3–4", "title": "Independent development", "detail": "CAD modelling, PCB schematic, algorithms, camera pipeline, navigation and initial robot simulation.", "milestone": "Milestone 3: Independent prototypes"},
+      {"week": "Weeks 5–6", "title": "Testing and validation", "detail": "Test every subsystem independently. Correct errors and prepare integration-ready software and design files.", "milestone": "Milestone 4: Subsystem validation"},
+      {"week": "Week 7", "title": "Software integration", "detail": "Connect mechanical model, control, perception, navigation, ML and ROS 2.", "milestone": "Milestone 5: Integrated simulation"},
+      {"week": "Week 8", "title": "Final demonstration", "detail": "Demonstrate virtual MicroDuck standing, walking, detecting obstacles and navigating a simulated environment.", "milestone": "Milestone 6: Project demonstration"}
+    ],
+    "techStack": [
+      {"domain": "Mechanical", "tools": "SolidWorks, FreeCAD"},
+      {"domain": "Electronics", "tools": "KiCad, LTspice"},
+      {"domain": "Embedded", "tools": "ESP-IDF, PlatformIO"},
+      {"domain": "Control", "tools": "Python, MATLAB / Simulink"},
+      {"domain": "Perception", "tools": "Python, OpenCV"},
+      {"domain": "AI / ML", "tools": "PyTorch, Stable-Baselines3"},
+      {"domain": "Simulation", "tools": "MuJoCo (physics / RL) + Gazebo (ROS 2 integration)"},
+      {"domain": "ROS", "tools": "ROS 2, RViz, URDF"},
+      {"domain": "Navigation", "tools": "Nav2, Python"}
+    ],
+    "integrationNote": "Use MuJoCo as the initial physics and reinforcement-learning simulator, and ROS 2 with Gazebo for the robotics integration environment. Do not build two entirely separate simulations — agree on one common robot model and coordinate conventions. ROS 2 is the communication backbone, but low-level motor control stays on the embedded controller, not on ROS.",
+    "hardwareChecklist": [
+      {"requirement": "Joint count and mechanical dimensions frozen", "responsible": "Mechanical"},
+      {"requirement": "Motor torque and speed calculated", "responsible": "Mechanical + Control"},
+      {"requirement": "Motor communication protocol selected", "responsible": "Electronics"},
+      {"requirement": "Power consumption calculated", "responsible": "Electronics"},
+      {"requirement": "Balance controller tested", "responsible": "Control"},
+      {"requirement": "Walking simulation demonstrated", "responsible": "Control + Simulation"},
+      {"requirement": "Camera and perception pipeline tested", "responsible": "Perception"},
+      {"requirement": "ML policy evaluated", "responsible": "AI / ML"},
+      {"requirement": "ROS 2 integration completed", "responsible": "ROS + all teams"},
+      {"requirement": "Final BOM approved", "responsible": "All domain leads"}
+    ],
+    "evaluation": [
+      {"criterion": "Learning and understanding", "marks": 20},
+      {"criterion": "Technical implementation", "marks": 30},
+      {"criterion": "Working demonstration", "marks": 25},
+      {"criterion": "Documentation", "marks": 15},
+      {"criterion": "Team collaboration", "marks": 10}
+    ],
+    "rules": [
+      "Every task must have a GitHub repository or a clearly assigned folder in the main repository.",
+      "Every member must submit code / design files, not just a presentation.",
+      "Every subsystem must have a working demonstration.",
+      "Every team must document what they learned.",
+      "Teams must communicate their interface requirements before finalising designs.",
+      "No hardware purchasing without approval of the consolidated BOM.",
+      "Every week, each member must demonstrate progress."
+    ],
+    "repoStructure": "MICRODUCK/\n├── mechanical/ (cad, assembly, reports)\n├── electronics/ (schematic, pcb, firmware)\n├── control/ (kinematics, balance, gait)\n├── perception/ (object_detection, tracking, depth)\n├── ai_ml/ (environment, training, models)\n├── ros_simulation/ (urdf, gazebo, ros2_ws)\n├── navigation/ (path_planning, obstacle_avoidance, waypoint_following)\n└── documentation/ (weekly_reports, architecture, final_report)"
+  },
+  "teams": [
+    {"domain": "Mechanical Design and CAD", "slug": "mechanical", "members": [
+      {"name": "Adarsh", "task": "Complete robot assembly, mass and centre-of-gravity analysis", "learn": "SolidWorks assembly, mass properties, centre of gravity"},
+      {"name": "Farah", "task": "Torso, head and upper-body structure", "learn": "SolidWorks part modelling, structural design"},
+      {"name": "Gajanan", "task": "Leg assembly, bipedal mechanisms", "learn": "Bipedal mechanisms, joints and degrees of freedom"},
+      {"name": "Nisha", "task": "Feet, joints, brackets and servo mounting mechanisms", "learn": "Servo mounting, linkages, 3D-printing constraints"}
+    ], "deliverables": ["Complete 3D CAD model", "Exploded assembly", "Joint and DOF documentation", "Mass and centre-of-gravity report", "STL files for all printable components", "Mechanical BOM with approximate dimensions"], "finalOutput": "Complete digital mechanical prototype"},
+    {"domain": "Electronics and Embedded Systems", "slug": "electronics", "members": [
+      {"name": "Mrutyunjay", "task": "Motor communication interfaces, sensor interfaces and embedded firmware architecture", "learn": "UART, I2C, SPI, CAN/RS-485; embedded firmware architecture"},
+      {"name": "Pavanashree", "task": "Power distribution, voltage regulation and battery monitoring", "learn": "Power budgeting, voltage regulation, battery monitoring"},
+      {"name": "Srija", "task": "Main controller architecture and PCB schematic", "learn": "ESP32 interfacing, KiCad schematic design"}
+    ], "deliverables": ["Complete system block diagram", "Main controller PCB schematic", "PCB layout and Gerber files", "Power distribution architecture", "Motor and sensor interface documentation", "Simulated / hardware-independent firmware modules"], "finalOutput": "Manufacturing-ready PCB design package"},
+    {"domain": "Control Systems and Mechatronics", "slug": "control", "members": [
+      {"name": "Prithvi", "task": "Mathematical modelling, inverse kinematics and joint trajectory generation", "learn": "Forward and inverse kinematics, trajectory generation"},
+      {"name": "Sampoorna", "task": "Balance control, PID controllers and gait stabilisation", "learn": "PID control, inverted pendulum, ZMP, gait generation"}
+    ], "deliverables": ["Mathematical model of the biped", "Forward and inverse kinematics implementation", "Joint trajectory generation", "PID balance controller", "Walking gait algorithm", "Simulation results demonstrating standing and walking"], "finalOutput": "Working balance and locomotion algorithms"},
+    {"domain": "Perception", "slug": "perception", "members": [
+      {"name": "Anurag", "task": "Depth perception, obstacle detection and environmental mapping", "learn": "Depth estimation, point clouds, obstacle detection"},
+      {"name": "Chidanand", "task": "Camera-based object detection and object tracking", "learn": "OpenCV, object detection and tracking"}
+    ], "deliverables": ["Simulated camera pipeline", "Object detection and tracking program", "Obstacle detection module", "Depth estimation visualisation", "Robot-relative object coordinates", "Integration-ready ROS perception nodes"], "finalOutput": "Working simulated vision system"},
+    {"domain": "AI and Machine Learning", "slug": "ai-ml", "members": [
+      {"name": "Srushti", "task": "Research and implement reinforcement learning for bipedal walking", "learn": "Reinforcement learning, PPO, neural networks"},
+      {"name": "Supriya", "task": "Reward functions, training environments and performance evaluation", "learn": "Reward function design, training and evaluation, sim-to-real"}
+    ], "deliverables": ["Reinforcement learning environment", "Walking reward function", "PPO training implementation", "Trained locomotion policy", "Performance comparison against conventional control", "Training graphs and evaluation report"], "finalOutput": "Trained walking policy"},
+    {"domain": "ROS, Simulation and Digital Twin", "slug": "ros-sim", "members": [
+      {"name": "Shlok", "task": "URDF robot model, ROS 2 architecture and simulation setup", "learn": "ROS 2, URDF/Xacro, Gazebo, RViz"},
+      {"name": "Soumya", "task": "Digital twin integration, sensor simulation and subsystem communication", "learn": "Sensor simulation, TF2, ros2_control"}
+    ], "deliverables": ["Complete URDF/Xacro model", "Functional virtual robot", "Simulated motors and sensors", "ROS 2 communication architecture", "RViz visualisation", "Integrated simulation environment"], "finalOutput": "Complete virtual MicroDuck"},
+    {"domain": "Drones and Autonomous Navigation", "slug": "navigation", "members": [
+      {"name": "Amogh", "task": "Path-planning algorithms such as A* and Dijkstra", "learn": "A*, Dijkstra, occupancy grids"},
+      {"name": "Lakshmi", "task": "Obstacle avoidance and local navigation", "learn": "Obstacle avoidance, local navigation"},
+      {"name": "Sujal", "task": "Autonomous navigation logic, waypoint following and navigation testing", "learn": "Waypoint navigation, SLAM fundamentals, Nav2"}
+    ], "deliverables": ["2D simulated environment", "Global path-planning algorithm", "Local obstacle avoidance", "Waypoint-following algorithm", "Navigation test results", "ROS 2 navigation integration"], "finalOutput": "Autonomous navigation module"}
+  ],
+  "domainPaths": [
+    {
+      "domain": "Mechanical Design and CAD", "slug": "mechanical", "startHere": "DigiKey Intro to FreeCAD, Part 1",
+      "note": "No dedicated verified centre-of-gravity / mass-properties tutorial was found — closest coverage is MySolidWorks mass properties and MIT OCW 2.72 Lecture 5.",
+      "resources": [
+        {"title": "Intro to FreeCAD, Part 1: Why Choose FreeCAD", "provider": "DigiKey / Shawn Hymel", "url": "https://www.digikey.kr/ko/maker/tutorials/2024/intro-to-freecad-part-1-why-choose-freecad", "level": "Beginner", "cost": "Free", "why": "Only single path from zero to a printable, assembled, stress-checked part in the exact tool ARC will use. Series covers sketches/constraints, Part Design, expressions, heat-set inserts, patterns/Booleans, revolutions/lofts, Assembly, FEM.", "startHere": true},
+        {"title": "MySolidWorks Training — lessons & learning paths", "provider": "Dassault Systèmes / SOLIDWORKS", "url": "https://my.solidworks.com/training/catalog/list/13?category=f/db_record_subtype/Lessons", "level": "Beginner → Intermediate", "cost": "Free lessons (CSWA exam ~US$99/attempt paid)", "why": "Official SolidWorks curriculum for members using college labs. 400+ self-paced lessons; SolidWorks Student free since 1 Jul 2026, Windows-only."},
+        {"title": "How to design parts for FDM 3D printing", "provider": "Hubs (Protolabs) Knowledge Base", "url": "https://www.hubs.com/knowledge-base/how-design-parts-fdm-3d-printing/", "level": "Beginner → Intermediate", "cost": "Free", "why": "Every leg/foot/servo-mount failure mode beginners hit is a named rule here with a number: bridging, undersized holes, ≤45° overhangs, warping, build direction."},
+        {"title": "Intro to FreeCAD, Part 5: Patterns and Boolean Operations — custom servo horn", "provider": "DigiKey / Shawn Hymel", "url": "https://www.digikey.com/en/maker/tutorials/2025/intro-to-freecad-part-5-patterns-and-boolean-operations", "level": "Intermediate", "cost": "Free", "why": "Closest tutorial to MicroDuck's core job — designing a mount around a real servo's shaft and hole pattern, with tolerance built in (×1.02 fit), STL export."},
+        {"title": "Otto DIY — the DIY robot for all ages", "provider": "Otto DIY (official, open-source)", "url": "https://www.ottodiy.com/blog/diy-robot-all-ages.amp", "level": "Intermediate (applied)", "cost": "Free STLs/docs; kits paid", "why": "MicroDuck's nearest working ancestor to study, measure and remix: 3D-printable biped, 4× SG90 servos, ~8 h print. Simpler (2 DOF/leg) — don't copy its kinematics uncritically."},
+        {"title": "Elements of Mechanical Design (MIT OCW 2.72)", "provider": "MIT OpenCourseWare / Prof. Martin Culpepper", "url": "https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/", "level": "Advanced (theory-heavy)", "cost": "Free", "why": "Only resource teaching why a joint works — DOF counting, over/under-constrained legs, actuator selection. Use selectively (Ses. 6–8, 10, 14, 17)."},
+        {"title": "Intro to FreeCAD, Part 10: FEM Workbench Tutorial", "provider": "DigiKey / Shawn Hymel", "url": "https://www.digikey.com/en/maker/tutorials/2025/intro-to-freecad-part-10-finite-element-method-fem-workbench-tutorial", "level": "Advanced", "cost": "Free", "why": "FEA without a paid licence, in the same tool they modelled in: PLA material, 50 N force, Netgen mesh, CalculiX solver, displacement/von Mises stress."}
+      ]
+    },
+    {
+      "domain": "Electronics and Embedded Systems", "slug": "electronics", "startHere": "Random Nerd Tutorials — ESP32 Servo Motor guide",
+      "note": "Raspberry Pi interfacing has no dedicated verified resource here — ESP32 GPIO/I2C/SPI/UART skills transfer directly; treat Pi as alternate controller, not primary.",
+      "resources": [
+        {"title": "ESP32 Servo Motor Web Server with Arduino IDE", "provider": "Random Nerd Tutorials (Rui & Sara Santos)", "url": "https://randomnerdtutorials.com/esp32-servo-motor-web-server-arduino-ide/", "level": "Beginner", "cost": "Free", "why": "Gets a beginner moving a real servo with PWM in one afternoon, and everything else builds on that win. Caution: powers one small servo from the ESP32 for a demo — for multiple servos use a separate servo rail.", "startHere": true},
+        {"title": "Get Started — ESP32 (ESP-IDF Programming Guide)", "provider": "Espressif (official docs)", "url": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/", "level": "Beginner → Intermediate", "cost": "Free", "why": "Official route to the stack ARC named (ESP-IDF/PlatformIO); the Arduino guide is the shortcut, this is the production firmware route. Use a stable release, not the latest (master) page."},
+        {"title": "Getting Started in KiCad (v9.0)", "provider": "KiCad (official docs)", "url": "https://docs.kicad.org/9.0/en/getting_started_in_kicad/getting_started_in_kicad.html", "level": "Beginner → Intermediate", "cost": "Free", "why": "Official current guide from blank schematic to manufacturable board — exactly the MicroDuck controller-PCB skill: schematic, footprints, design rules, routing, GND zones, DRC, fabrication outputs."},
+        {"title": "Understanding Embedded Communication Protocols: UART, I²C, SPI, CAN and Beyond (2026)", "provider": "MikroElektronika (mikroE) Learn", "url": "https://www.mikroe.com/blog/embedded-communication-protocols", "level": "Intermediate", "cost": "Free", "why": "Only resource covering all five buses in one place, with the failure modes that kill builds (missing pull-up, no termination, address clash)."},
+        {"title": "How to Power a Robot: 5 V Rails and Brownouts", "provider": "RoboticsEngineering.in / Jignesh S Panchal", "url": "https://roboticsengineering.in/how-to-power-a-robot/", "level": "Intermediate", "cost": "Free", "why": "Indian pricing throughout (LM2596 buck ₹60–150, UBEC ₹150–350, 2S pack ₹250–550); answers the exact failure MicroDuck will hit first — servos dragging the rail down and resetting the ESP32."},
+        {"title": "Modern Embedded Systems Programming (video course)", "provider": "Quantum Leaps / Miro Samek", "url": "https://www.state-machine.com/video-course/", "level": "Intermediate → Advanced", "cost": "Free", "why": "Firmware-architecture capstone — state machines/active objects are exactly how a biped's gait/control loop should be structured. 40+ lessons with transcripts and project downloads."}
+      ]
+    },
+    {
+      "domain": "Control Systems and Mechatronics", "slug": "control", "startHere": "Modern Robotics (Lynch & Park), Chapters 2, 4, 6 and 11",
+      "note": "",
+      "resources": [
+        {"title": "Modern Robotics: Mechanics, Planning, and Control", "provider": "Kevin M. Lynch (Northwestern) & Frank C. Park (SNU), Cambridge 2017", "url": "https://hades.mech.northwestern.edu/images/archive/b/b2/20161129154745!MR-2up.pdf", "level": "Beginner → Intermediate", "cost": "Free preprint PDF (printed book paid)", "why": "Gives the FK/IK, DoF and control language every later biped resource assumes. Free Python/MATLAB code + YouTube Lightboard lectures.", "startHere": true},
+        {"title": "Control Engineering for Robotics", "provider": "Prof. Chayan Bhawal, IIT Guwahati, via NPTEL/SWAYAM", "url": "https://archive.nptel.ac.in/content/syllabus_pdf/108103863.pdf", "level": "Beginner → Intermediate", "cost": "Free to learn (certificate exam normally paid)", "why": "Only India-syllabus-aligned resource; the PID → state-space → observer → LQR ladder. Verified via official syllabus PDF — search the course title on NPTEL/SWAYAM to enrol."},
+        {"title": "Inverted Pendulum Modeling and Control", "provider": "Hongbin Li", "url": "https://www.hongbinli.ca/tutorials/inverted-pendulum-control/", "level": "Intermediate", "cost": "Free", "why": "The hands-on moment where members learn balancing is 'model, linearise, place poles / LQR' — not 'tune PID harder'. Interactive simulator and Python code."},
+        {"title": "Humanoid Biped Walking: Zero Moment Point (ZMP) Simplified", "provider": "Zbotic", "url": "https://zbotic.in/biped-walking-zmp-humanoid-robot/", "level": "Intermediate (practical)", "cost": "Free", "why": "Fastest bridge from theory to a walkable gait — pre-planned ZMP gait + IMU correction first, before preview/MPC. Indian context (₹ pricing, MG996R/MG90S). Vendor blog — cross-check ZMP/LIPM against the Bonn slides."},
+        {"title": "The Interactive Kalman Filter", "provider": "Arthur Lovekin (2024)", "url": "https://arthurlovekin.com/interactive-kalman-filter/index.html", "level": "Intermediate", "cost": "Free", "why": "Teaches why a complementary/Kalman filter is needed and what Q/R do — prerequisite for any real balance feedback. Linear Kalman only."},
+        {"title": "Humanoid Robotics — Locomotion 2: Control and Motion Planning", "provider": "Maren Bennewitz & Shahram Khorshidi, University of Bonn", "url": "https://www.hrl.uni-bonn.de/teaching/ss25/humanoid-robotics/hr10_locomotion_2.pdf/@@download/file", "level": "Intermediate → Advanced", "cost": "Free", "why": "Canonical university treatment of the exact MicroDuck pipeline — footsteps → ZMP → CoM (LIPM/preview) → joint trajectories via IK → whole-body control."},
+        {"title": "Underactuated Robotics — MIT 6.832", "provider": "Russ Tedrake, MIT", "url": "https://underactuated.mit.edu/index.html", "level": "Advanced", "cost": "Free", "why": "Stretch goal/reference — where capture-point, centroidal and MPC walking live when the pre-planned ZMP gait hits its limits. Use Ch. 2–5 only after the earlier resources."}
+      ]
+    },
+    {
+      "domain": "Perception", "slug": "perception", "startHere": "OpenCV-Python Tutorials (official docs)",
+      "note": "Suggested order: OpenCV docs → freeCodeCamp in parallel (Weeks 1–2) → Columbia Courses 1/3/4 → YOLO (detect + track on sim camera frames) → Open3D (depth → point cloud → obstacle distance) → slambook Ch. 2–5/7 only.",
+      "resources": [
+        {"title": "OpenCV-Python Tutorials", "provider": "OpenCV (official docs)", "url": "https://docs.opencv.org/5.0.0-alpha/d6/d00/tutorial_py_root.html", "level": "Beginner → Intermediate", "cost": "Free", "why": "Canonical runnable reference for everything MicroDuck needs first: setup, image/video I/O, core operations, feature detection, tracking, camera calibration and 3D reconstruction. Calibration sub-page: https://docs.opencv.org/5.x/py_tutorials/py_calib3d/py_calibration/py_calibration.html", "startHere": true},
+        {"title": "OpenCV Course — Full Tutorial with Python", "provider": "freeCodeCamp, taught by Jason Dsouza", "url": "https://www.youtube.com/watch?v=oXlwWbU8l2o", "level": "Beginner", "cost": "Free", "why": "~4-hour code-along: images/video, transforms, contours, colour spaces, thresholding, edge detection, Haar face detection, deep-learning capstone. Code: github.com/jasmcaus/opencv-course. Published 2020, some API details dated — use the official docs for current syntax."},
+        {"title": "First Principles of Computer Vision Specialization", "provider": "Shree Nayar, Columbia University (Coursera)", "url": "https://cvn.columbia.edu/content/first-principles-computer-vision-specialization", "level": "Beginner–Intermediate (theory)", "cost": "Free to learn/audit; paid certificate", "why": "Only resource teaching why calibration, projection and stereo work. Use Courses 1, 3, 4 selectively alongside the OpenCV resources. Do not pay for the certificate for club learning."},
+        {"title": "Ultralytics YOLO Quickstart", "provider": "Ultralytics", "url": "https://github.com/ultralytics/ultralytics/blob/main/docs/en/quickstart.md", "level": "Intermediate", "cost": "Free (open source, AGPL-3.0)", "why": "MicroDuck's shortest path to real detection/tracking — pretrained COCO detection in minutes, then train on custom objects with the same API, export to ONNX. Use YOLO26n (current) or YOLO11n if a tutorial pins the older version."},
+        {"title": "Open3D — RGBD Images Tutorial", "provider": "Open3D (Intel ISL)", "url": "https://www.open3d.org/docs/0.18.0/tutorial/geometry/rgbd_image.html", "level": "Intermediate", "cost": "Free", "why": "Direct bridge from a depth camera (or simulated depth camera in Gazebo/MuJoCo) to obstacle detection/mapping: depth image → 3D point cloud."},
+        {"title": "14 Lectures on Visual SLAM: From Theory to Practice (English)", "provider": "Xiang Gao, Tao Zhang, Yi Liu, Qinrui Yan", "url": "https://github.com/gaoxiang12/slambook-en", "level": "Advanced", "cost": "Free (book PDF, GPL-3.0)", "why": "Capstone reference for visual-odometry concepts — read Ch. 2–5 and 7 only; do not attempt a full C++ SLAM build for the 8-week sim demo."}
+      ]
+    },
+    {
+      "domain": "AI and Machine Learning for Robotics", "slug": "ai-ml", "startHere": "Kaggle Learn Python → Intro to Machine Learning",
+      "note": "MuJoCo Playground's official site returned HTTP 404, so it is not listed — reach it through the Open Duck Mini repo instead.",
+      "resources": [
+        {"title": "Kaggle Learn — Python", "provider": "Kaggle (Google); Python by Colin Morris", "url": "https://www.kaggle.com/learn/python", "level": "Beginner", "cost": "Free", "why": "Fastest zero-setup on-ramp: Python syntax/functions/lists/loops/dicts/libraries in browser notebooks with auto-graded exercises (~5 hrs, free certificate).", "startHere": true},
+        {"title": "Kaggle Learn — Intro to Machine Learning", "provider": "Kaggle (Google); Intro to ML by Dan Becker", "url": "https://www.kaggle.com/learn/intro-to-machine-learning", "level": "Beginner", "cost": "Free", "why": "How models work, data exploration, first model, validation, under/overfitting, random forests (~3 hrs, free certificate). NumPy is covered only lightly — use the NumPy UltraQuick Tutorial Colab listed as MLCC prework for dedicated NumPy practice."},
+        {"title": "Google Machine Learning Crash Course (MLCC)", "provider": "Google for Developers", "url": "https://developers.google.com/machine-learning/crash-course/", "level": "Beginner", "cost": "Free, ~15 hrs", "why": "Best free rigorous ML-foundations course — teaches loss, gradient descent, overfitting and evaluation, exactly the concepts members will misuse when judging a walking policy."},
+        {"title": "Hugging Face Deep Reinforcement Learning Course", "provider": "Hugging Face (Thomas Simonini, Omar Sanseviero, Sayak Paul)", "url": "https://huggingface.co/learn/deep-rl-course", "level": "Intermediate", "cost": "Free, certificate at 80% of assignments", "why": "Only free course taking a beginner from 'what is a reward?' to training PPO and shipping an agent, with the exact libraries MicroDuck will use (Gymnasium, Stable-Baselines3, CleanRL). Caveat on the course page: low-maintenance state — Unit 7 non-functional, leaderboard dead; theory and exercises remain accessible."},
+        {"title": "OpenAI Spinning Up in Deep RL", "provider": "OpenAI", "url": "https://spinningup.openai.com/en/latest/", "level": "Intermediate–Advanced", "cost": "Free", "why": "Teaches why PPO works and rigorous evaluation (multiple seeds, learning curves) — what stops the team fooling itself with one lucky walking run. Running example is literally ppo --env Walker2d-v2, a bipedal walker. Older resource — translate old Gym env names to current Gymnasium/MuJoCo versions."},
+        {"title": "CleanRL — PPO documentation and single-file implementations", "provider": "CleanRL (Costa Huang et al.)", "url": "https://docs.cleanrl.dev/rl-algorithms/ppo/", "level": "Advanced", "cost": "Free (open source)", "why": "Where members stop being library users and can modify PPO: line-by-line single-file PPO, continuous-action variant for MuJoCo. Note from the docs: rpo_continuous_action.py is now recommended over ppo_continuous_action.py (better in 93% of tested envs) — try both."},
+        {"title": "Open Duck Mini (capstone — closest real analogue to MicroDuck)", "provider": "Antoine Pirrone (apirrone), open source Apache 2.0, sponsored by Hugging Face and Pollen Robotics", "url": "https://github.com/apirrone/Open_Duck_Mini", "level": "Advanced (capstone, only after the earlier resources)", "cost": "Free code/models; hardware separate later cost (~sub-$400 BOM target, not part of sim-first phase)", "why": "Template for MicroDuck's training environment, reward function and evaluation — real reward shaping, real actuator modelling, real sim-to-real failure modes. ~42 cm 3D-printed biped, 14 Feetech STS3215 servos, MuJoCo model, PPO training, ONNX export. Caveats from the repo: working repo, not a polished course — 'a lot of undocumented scripts', assembly guide incomplete; training needs a GPU and long runs (example uses 300M timesteps)."}
+      ]
+    },
+    {
+      "domain": "ROS, Simulation and Digital Twin", "slug": "ros-sim", "startHere": "Official ROS 2 Tutorials (Jazzy) → Articulated Robotics",
+      "note": "No single resource teaches 'digital twin' as a named course; the twin emerges from using one URDF/Xacro + ros2_control description across RViz, Gazebo and (later) hardware.",
+      "resources": [
+        {"title": "Official ROS 2 Tutorials — Beginner", "provider": "Open Robotics / ROS 2 Documentation", "url": "https://docs.ros.org/en/jazzy/Tutorials.html", "level": "Beginner", "cost": "Free, no account", "why": "Reference every other resource builds on, only one guaranteed to match Jazzy exactly. Canonical in-order path: turtlesim/rqt, nodes, topics, services, parameters, actions, launch files, workspaces, pub/sub, custom messages, TF2.", "startHere": true},
+        {"title": "ROS 2 Basics in 5 Days (Python)", "provider": "The Construct (Miguel Angel Rodriguez / Juan Pablo Valdivia)", "url": "https://www.theconstruct.ai/robotigniteacademy_learnros/ros-courses-library/ros2-basics-python/", "level": "Beginner", "cost": "Free with a free account (check at enrolment; paid tiers exist)", "why": "Removes the biggest India-undergrad barrier — no ROS/Ubuntu install needed, everything runs online. Use alongside the official tutorials, not instead of them. Note: page is the Humble version."},
+        {"title": "Articulated Robotics — Build a Mobile Robot tutorial series", "provider": "Josh Newans, Articulated Robotics", "url": "https://articulatedrobotics.xyz/tutorials/", "level": "Beginner → Intermediate", "cost": "Free (website + YouTube)", "why": "Closest existing match to the MicroDuck path — only pick connecting URDF → sim → sensors → control → twin in one project, uniquely good on ros2_control. Wheeled robot, not a biped, but every step transfers directly to MicroDuck's legs. Flag: hub is in beta redesign; individual tutorial pages confirmed in search."},
+        {"title": "Gazebo Harmonic — Getting Started", "provider": "Open Robotics / Gazebo", "url": "https://gazebosim.org/docs/harmonic/getstarted/", "level": "Intermediate", "cost": "Free, open source", "why": "Official, version-correct Gazebo source — Harmonic (Jazzy-paired LTS, EOL May 2029), not old Gazebo Classic. This is where MicroDuck first 'lives': physics, gravity, contact, simulated sensors before any hardware."},
+        {"title": "MuJoCo Python Documentation + Tutorial Notebook", "provider": "Google DeepMind, MuJoCo", "url": "https://mujoco.readthedocs.io/en/stable/python.html", "level": "Intermediate → Advanced", "cost": "Free, open source (Apache 2.0)", "why": "MicroDuck's second simulator — fast, contact-rich, standard for biped/humanoid walking and RL; Colab notebook (https://colab.research.google.com/github/google-deepmind/mujoco/blob/main/python/tutorial.ipynb) means no install for first sim. Use Gazebo for the ROS-integrated twin, MuJoCo here for gait/balance experimentation."},
+        {"title": "ros2_control — Getting Started (Jazzy)", "provider": "ros-controls / Open Robotics", "url": "https://control.ros.org/jazzy/doc/getting_started/getting_started.html", "level": "Advanced", "cost": "Free, open source", "why": "Capstone — without ros2_control, MicroDuck's sim and future hardware are two separate robots. Target: joint_trajectory_controller + joint_state_broadcaster over the leg joints."}
+      ]
+    },
+    {
+      "domain": "Drones and Autonomous Navigation", "slug": "navigation", "startHere": "PythonRobotics",
+      "note": "Scope note for MicroDuck: this team's navigation work is 2D autonomous movement in simulation — grid planning, waypoints, obstacle avoidance — not drone flight. Nav2 and most resources are wheeled-robot-centric; planning/mapping/frames concepts transfer directly, the low-level controller does not. PythonRobotics is the one resource with an explicit bipedal planner.",
+      "resources": [
+        {"title": "PythonRobotics", "provider": "Atsushi Sakai (open-source, ~31,000 GitHub stars)", "url": "https://github.com/AtsushiSakai/PythonRobotics", "level": "Beginner–Intermediate", "cost": "Free (open source)", "why": "Single best starting resource: runnable Python for almost the whole syllabus in one repo — Dijkstra, A*, D*, potential fields, RRT/PRM, Dynamic Window Approach, occupancy-grid mapping, EKF/particle-filter localisation, ICP, FastSLAM, plus a Bipedal inverted-pendulum planner directly relevant to MicroDuck. First tasks: run PathPlanning/AStar/a_star.py, then DynamicWindowApproach, then Mapping/lidar_to_grid_map — each one script, no ROS install needed.", "startHere": true},
+        {"title": "Introduction to the A* Algorithm", "provider": "Amit Patel, Red Blob Games", "url": "https://redblobgames.com/pathfinding/a-star/introduction.html", "level": "Beginner", "cost": "Free, no sign-up", "why": "Clearest first hour on the domain's core topic; assign as Week 1 shared reading, then implement A* in Python. Interactive animations: drag start/goal, watch the frontier expand."},
+        {"title": "ROS2 TF2 — ROS-I Academy", "provider": "ROS-I Academy, FH Aachen (ROS 2 Summer School)", "url": "https://ros2.fh-aachen.de/summer_school/Day4/Tutorials/ros_tf2.html", "level": "Beginner–Intermediate", "cost": "Free", "why": "tf2 is where Nav2/SLAM beginners lose days; most hands-on, shortest frames tutorial verified. Caveat: some launch-file syntax is older — use for concepts, official ROS 2 tf2 tutorial for current syntax."},
+        {"title": "Wheeled Mobile Robots (NPTEL / SWAYAM)", "provider": "Prof. Asokan T (IIT Madras) & Prof. Santhakumar Mohan (IIT Palakkad), via NPTEL", "url": "https://www.classcentral.com/course/swayam-wheeled-mobile-robots-23141", "level": "Intermediate", "cost": "Free to learn; certificate via SWAYAM proctored exam reported at ₹1,000 (verify at enrolment)", "why": "Only India-specific, curriculum-structured option — assign as the team's background course with assignments. Enrol via SWAYAM/NPTEL from the Class Central listing."},
+        {"title": "Nav2 Quickstart (official Nav2 docs)", "provider": "ROS Navigation / Open Navigation LLC", "url": "https://docs.nav2.org/lyrical/getting_started/quickstart/quickstart/", "level": "Intermediate", "cost": "Free", "why": "Canonical maintained route to a first autonomous run — 30 minutes from install to a robot driving to a clicked goal, no hardware. Caveat: verified page is the Lyrical version; ARC's stack is Jazzy — use the docs version switcher to select Jazzy (commands same except distro name)."},
+        {"title": "Robot Mapping (SLAM) — StachnissLab, University of Bonn", "provider": "Prof. Cyrill Stachniss", "url": "https://www.ipb.uni-bonn.de/teaching/index.html", "level": "Intermediate–Advanced", "cost": "Free (YouTube + slides)", "why": "Standard free SLAM lectures; use selectively (occupancy-grid mapping and graph-SLAM lectures first). Same page links a self-contained 'Online Course: Mobile Robotics' for non-Bonn students."},
+        {"title": "Robotics: Computational Motion Planning (University of Pennsylvania, Coursera)", "provider": "Prof. CJ Taylor", "url": "https://www.coursera.org/learn/robotics-motion-planning", "level": "Advanced", "cost": "Free audit; paid for certificate (reported ~₹6,638/month; verify at checkout)", "why": "Only structured, assessed treatment of configuration space, sampling planners and potential fields — ideas behind Nav2's Smac planner and DWA. Audit, don't pay, unless the team wants the certificate."}
+      ]
+    }
+  ]
+}

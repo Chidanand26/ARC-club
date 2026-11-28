@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARC Dashboard — Automation &amp; Robotics Club, KLE Technological University</title>
+<meta name="description" content="ARC — Automation & Robotics Club, KLE Technological University, Hubballi. Core learning paths, domain paths, MicroDuck first project, teams, daily logs. Built by ARC members, for ARC members.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">ARC</div>
+    <div>
+      <h1>ARC Dashboard</h1>
+      <p>Automation &amp; Robotics Club · KLE Technological University, Hubballi</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <a class="btn ghost" href="https://github.com/Chidanand26/ARC-club" target="_blank" rel="noopener">Club GitHub repo</a>
+    <span id="userChip" class="chip hidden"></span>
+    <button id="loginBtn" class="btn primary">Log in</button>
+    <button id="logoutBtn" class="btn ghost hidden">Log out</button>
+  </div>
+</header>
+
+<!-- Login screen / modal -->
+<div id="loginOverlay" class="overlay hidden" role="dialog" aria-label="Log in">
+  <div class="modal">
+    <h2>Log in to ARC</h2>
+    <p class="muted">Club-issued logins only — no public sign-up. Your code is set by a Mentor or the Captain (Admin). If GitHub login is configured on this deployment, you can also sign in with GitHub.</p>
+    <label>Your name
+      <select id="loginName"></select>
+    </label>
+    <label>Club-issued login code
+      <input id="loginCode" type="password" placeholder="Enter the code your admin gave you" autocomplete="current-password">
+    </label>
+    <p id="loginError" class="error hidden"></p>
+    <div class="row">
+      <button id="doLogin" class="btn primary">Log in with club code</button>
+      <button id="githubLogin" class="btn dark">Sign in with GitHub</button>
+    </div>
+    <p class="muted small">First run: the first Mentor/Captain to log in sets their own admin code in the Admin tab. No passwords are invented for members — an admin sets each member's code.</p>
+    <button id="closeLogin" class="btn ghost">Continue without logging in (browse only)</button>
+  </div>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="today" class="active">Today</button>
+  <button data-tab="core">Core Paths</button>
+  <button data-tab="domains">Domain Paths</button>
+  <button data-tab="microduck">MicroDuck</button>
+  <button data-tab="teams">Teams</button>
+  <button data-tab="logs">Daily Logs</button>
+  <button data-tab="plan">Semester Plan</button>
+  <button data-tab="admin" id="adminTab" class="hidden">Admin</button>
+</nav>
+
+<main>
+  <section id="tab-today" class="tab active">
+    <h2>Today</h2>
+    <p id="todayIntro" class="muted"></p>
+    <div class="cards" id="todayCards"></div>
+    <h3>Your next step</h3>
+    <div id="todayNext" class="callout"></div>
+  </section>
+
+  <section id="tab-core" class="tab">
+    <h2>Core Learning Paths — for every member</h2>
+    <p class="muted">The 8 levels everyone should know, in order. These are core paths, not domains — domains are the interest tracks you choose on top of these.</p>
+    <div class="cards" id="coreCards"></div>
+  </section>
+
+  <section id="tab-domains" class="tab">
+    <h2>Domain Learning Paths</h2>
+    <p class="muted">One path per domain, beginner → advanced, free first. Each resource was checked live on 28 Nov 2026. Pick your domain, start at its ★ Start Here, and work down the list toward MicroDuck.</p>
+    <div id="domainPicker" class="picker"></div>
+    <div id="domainDetail"></div>
+  </section>
+
+  <section id="tab-microduck" class="tab">
+    <h2>MicroDuck — our first project</h2>
+    <div id="microduckIntro"></div>
+    <h3>What the robot will do</h3>
+    <ul id="capabilities" class="checklist"></ul>
+    <h3>8-week roadmap</h3>
+    <ol id="roadmap" class="roadmap"></ol>
+    <h3>Tech stack</h3>
+    <table id="techStack" class="table"></table>
+    <h3>Hardware purchase checklist</h3>
+    <p class="muted">All 10 must pass before any hardware is bought.</p>
+    <ul id="hardwareChecklist" class="checklist"></ul>
+    <h3>Evaluation — 100 points</h3>
+    <table id="evaluation" class="table"></table>
+    <h3>Common rules</h3>
+    <ul id="rules"></ul>
+    <h3>Repo structure</h3>
+    <pre id="repoStructure"></pre>
+  </section>
+
+  <section id="tab-teams" class="tab">
+    <h2>Domain teams — 18 members</h2>
+    <p class="muted">Names are alphabetical within each team. Your GitHub username is not listed here until you give it — connect GitHub from your profile so your logs can also go to your personal repo.</p>
+    <div id="teamsList"></div>
+  </section>
+
+  <section id="tab-logs" class="tab">
+    <h2>Daily Logs</h2>
+    <p class="muted">Log daily what you learned, implemented, problems faced, and what you plan next. Logs are stored in the club dashboard — and, once you connect GitHub, also as a Markdown file in your personal repo, so your GitHub profile builds up with your real work.</p>
+    <div id="logFormWrap">
+      <form id="logForm">
+        <label>Date <input type="date" id="logDate" required></label>
+        <label>Member
+          <select id="logMember" required></select>
+        </label>
+        <label>What I learned <textarea id="logLearned" required rows="2"></textarea></label>
+        <label>What I implemented <textarea id="logImplemented" required rows="2"></textarea></label>
+        <label>What problems I faced <textarea id="logProblems" rows="2"></textarea></label>
+        <label>What I plan to complete next <textarea id="logNext" rows="2"></textarea></label>
+        <button type="submit" class="btn primary">Save log</button>
+        <span id="logStatus" class="muted"></span>
+      </form>
+      <div class="row">
+        <button id="connectGithub" class="btn dark">Connect GitHub (sync logs to my personal repo)</button>
+        <span id="githubStatus" class="muted"></span>
+      </div>
+    </div>
+    <div class="row filters">
+      <select id="logFilterMember"><option value="">All members</option></select>
+      <select id="logFilterDomain"><option value="">All domains</option></select>
+      <input id="logSearch" type="search" placeholder="Search logs…">
+    </div>
+    <div id="logsList"></div>
+  </section>
+
+  <section id="tab-plan" class="tab">
+    <h2>Semester plan</h2>
+    <div class="cards" id="planCards"></div>
+    <p class="muted">Budget for ARC-YARD is an estimate only (₹80,000–₹1,20,000, phased) — not a verified quote. Verify prices before stating anything firm. First competition target: DD Robocon 2027 — pre-registration 31 Dec 2026.</p>
+  </section>
+
+  <section id="tab-admin" class="tab">
+    <h2>Admin — Mentor + Captain only</h2>
+    <p class="muted">Set each member's club-issued login code, assign Member / Lead / Admin roles, add or remove members, and set goals. Codes are stored hashed on the server when the backend is running; in the GitHub Pages (frontend-only) mode they are stored in this browser only — run the backend for real multi-device login.</p>
+    <div id="adminPanel"></div>
+  </section>
+</main>
+
+<footer>
+  <p>ARC — Automation &amp; Robotics Club, KLE Technological University, Hubballi · Built by ARC members, for ARC members · <a href="https://github.com/Chidanand26/ARC-club">github.com/Chidanand26/ARC-club</a></p>
+  <p class="muted small">Learning-path links were verified live on 28 Nov 2026. No member passwords or GitHub usernames are invented — members connect their own GitHub account.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
