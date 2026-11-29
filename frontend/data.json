@@ -477,50 +477,50 @@
   "repoStructure": "MICRODUCK/\n├── mechanical/ (cad, assembly, reports)\n├── electronics/ (schematic, pcb, firmware)\n├── control/ (kinematics, balance, gait)\n├── perception/ (object_detection, tracking, depth)\n├── ai_ml/ (environment, training, models)\n├── ros_simulation/ (urdf, gazebo, ros2_ws)\n├── navigation/ (path_planning, obstacle_avoidance, waypoint_following)\n└── documentation/ (weekly_reports, architecture, final_report)"
  },
  "dailyGoals": {
-    "shared": [
-      {"id": "s0", "text": "Read today's MicroDuck step"},
-      {"id": "s1", "text": "Run one simulation"},
-      {"id": "s2", "text": "Push a commit"}
-    ],
-    "domains": {
-      "mechanical": [
-        {"id": "d0", "text": "Finish one FreeCAD sketch or part"},
-        {"id": "d1", "text": "Check one joint, DOF or servo mount"},
-        {"id": "d2", "text": "Update the CAD assembly or mass report"}
-      ],
-      "electronics": [
-        {"id": "d0", "text": "Test one ESP32 circuit or simulation"},
-        {"id": "d1", "text": "Read one datasheet section for a chosen part"},
-        {"id": "d2", "text": "Update the power budget or wiring note"}
-      ],
-      "control": [
-        {"id": "d0", "text": "Work one FK or IK step"},
-        {"id": "d1", "text": "Tune one PID value in simulation"},
-        {"id": "d2", "text": "Log one balance or gait test result"}
-      ],
-      "perception": [
-        {"id": "d0", "text": "Run one OpenCV pipeline test"},
-        {"id": "d1", "text": "Test one detection or tracking case"},
-        {"id": "d2", "text": "Check one camera calibration or transform"}
-      ],
-      "ai-ml": [
-        {"id": "d0", "text": "Run one training or evaluation step"},
-        {"id": "d1", "text": "Tune one reward term"},
-        {"id": "d2", "text": "Log one training graph or result"}
-      ],
-      "ros-sim": [
-        {"id": "d0", "text": "Build or launch one ROS 2 node"},
-        {"id": "d1", "text": "Test one URDF or Gazebo change"},
-        {"id": "d2", "text": "Check one topic or TF in RViz"}
-      ],
-      "navigation": [
-        {"id": "d0", "text": "Run one planner test (A* or Dijkstra)"},
-        {"id": "d1", "text": "Tune one obstacle-avoidance parameter"},
-        {"id": "d2", "text": "Log one waypoint-following test"}
-      ]
-    }
-  },
-  "teams": [
+  "shared": [
+   {"id": "s0", "text": "Read today's MicroDuck step"},
+   {"id": "s1", "text": "Run one simulation"},
+   {"id": "s2", "text": "Push a commit"}
+  ],
+  "domains": {
+   "mechanical": [
+    {"id": "d0", "text": "Finish one FreeCAD sketch or part"},
+    {"id": "d1", "text": "Check one joint, DOF or servo mount"},
+    {"id": "d2", "text": "Update the CAD assembly or mass report"}
+   ],
+   "electronics": [
+    {"id": "d0", "text": "Test one ESP32 circuit or simulation"},
+    {"id": "d1", "text": "Read one datasheet section for a chosen part"},
+    {"id": "d2", "text": "Update the power budget or wiring note"}
+   ],
+   "control": [
+    {"id": "d0", "text": "Work one FK or IK step"},
+    {"id": "d1", "text": "Tune one PID value in simulation"},
+    {"id": "d2", "text": "Log one balance or gait test result"}
+   ],
+   "perception": [
+    {"id": "d0", "text": "Run one OpenCV pipeline test"},
+    {"id": "d1", "text": "Test one detection or tracking case"},
+    {"id": "d2", "text": "Check one camera calibration or transform"}
+   ],
+   "ai-ml": [
+    {"id": "d0", "text": "Run one training or evaluation step"},
+    {"id": "d1", "text": "Tune one reward term"},
+    {"id": "d2", "text": "Log one training graph or result"}
+   ],
+   "ros-sim": [
+    {"id": "d0", "text": "Build or launch one ROS 2 node"},
+    {"id": "d1", "text": "Test one URDF or Gazebo change"},
+    {"id": "d2", "text": "Check one topic or TF in RViz"}
+   ],
+   "navigation": [
+    {"id": "d0", "text": "Run one planner test (A* or Dijkstra)"},
+    {"id": "d1", "text": "Tune one obstacle-avoidance parameter"},
+    {"id": "d2", "text": "Log one waypoint-following test"}
+   ]
+  }
+ },
+ "teams": [
   {
    "domain": "Mechanical Design and CAD",
    "slug": "mechanical",
@@ -721,6 +721,12 @@
   {
    "domain": "Mechanical Design and CAD",
    "slug": "mechanical",
+   "mentor": {"name": "Archie", "role": "CAD and mechanisms mentor", "greeting": "Ask me about CAD, joints and 3D printing — I'll point you at the right resource in our Mechanical path."},
+   "quiz": [
+    {"q": "In FreeCAD, which workbench do you use to build 3D parts from sketches?", "options": ["Part Design", "Spreadsheet", "TechDraw", "FEM"], "answer": 0, "source": "Intro to FreeCAD, Part 1: Why Choose FreeCAD"},
+    {"q": "What does FDM stand for in 3D printing?", "options": ["Fused Deposition Modeling", "Fast Digital Manufacturing", "Filament Direct Moulding", "Full Density Modelling"], "answer": 0, "source": "How to design parts for FDM 3D printing"},
+    {"q": "The Otto DIY biped has how many degrees of freedom per leg?", "options": ["1", "2", "3", "6"], "answer": 1, "source": "Otto DIY — the DIY robot for all ages"}
+   ],
    "startHere": "DigiKey Intro to FreeCAD, Part 1",
    "note": "No dedicated verified centre-of-gravity / mass-properties tutorial was found — closest coverage is MySolidWorks mass properties and MIT OCW 2.72 Lecture 5.",
    "resources": [
@@ -816,6 +822,12 @@
   {
    "domain": "Electronics and Embedded Systems",
    "slug": "electronics",
+   "mentor": {"name": "Volta", "role": "Electronics and embedded mentor", "greeting": "Ask me about ESP32, circuits and power — I'll point you at the right resource in our Electronics path."},
+   "quiz": [
+    {"q": "When you run several servos from an ESP32, what does the guide warn you to give them?", "options": ["A separate power rail", "A second ESP32", "A bigger breadboard", "More Wi-Fi power"], "answer": 0, "source": "ESP32 Servo Motor Web Server with Arduino IDE"},
+    {"q": "Which of these is a two-wire protocol that uses SDA and SCL lines?", "options": ["UART", "I2C", "CAN", "RS-485"], "answer": 1, "source": "Understanding Embedded Communication Protocols: UART, I²C, SPI, CAN and Beyond (2026)"},
+    {"q": "What is KiCad used for?", "options": ["Schematic capture and PCB layout", "3D CAD modelling", "Writing ESP32 firmware", "Simulating robot physics"], "answer": 0, "source": "Getting Started in KiCad (v9.0)"}
+   ],
    "startHere": "Random Nerd Tutorials — ESP32 Servo Motor guide",
    "note": "Raspberry Pi interfacing has no dedicated verified resource here — ESP32 GPIO/I2C/SPI/UART skills transfer directly; treat Pi as alternate controller, not primary.",
    "resources": [
@@ -913,6 +925,12 @@
   {
    "domain": "Control Systems and Mechatronics",
    "slug": "control",
+   "mentor": {"name": "Kina", "role": "Control and kinematics mentor", "greeting": "Ask me about FK, IK, PID and walking — I'll point you at the right resource in our Control path."},
+   "quiz": [
+    {"q": "In Modern Robotics, which chapter covers forward kinematics?", "options": ["Chapter 2", "Chapter 4", "Chapter 6", "Chapter 11"], "answer": 1, "source": "Modern Robotics: Mechanics, Planning, and Control"},
+    {"q": "What does ZMP stand for in biped walking?", "options": ["Zero Moment Point", "Zero Motion Position", "Z-axis Measurement Plane", "Zero Mass Pivot"], "answer": 0, "source": "Humanoid Biped Walking: Zero Moment Point (ZMP) Simplified"},
+    {"q": "What does the I (integral) term in a PID controller do?", "options": ["Reacts to the current error", "Accumulates past error to remove steady-state error", "Predicts future error", "Limits the motor speed"], "answer": 1, "source": "What Is PID Control? | Understanding PID Control, Part 1"}
+   ],
    "startHere": "Modern Robotics (Lynch & Park), Chapters 2, 4, 6 and 11",
    "note": "",
    "resources": [
@@ -1008,6 +1026,12 @@
   {
    "domain": "Perception",
    "slug": "perception",
+   "mentor": {"name": "Iris", "role": "Perception and vision mentor", "greeting": "Ask me about cameras, OpenCV and depth — I'll point you at the right resource in our Perception path."},
+   "quiz": [
+    {"q": "The official OpenCV-Python Tutorials teach image processing in which language?", "options": ["C++", "Python", "Java", "MATLAB"], "answer": 1, "source": "OpenCV-Python Tutorials"},
+    {"q": "What is YOLO mainly used for?", "options": ["Real-time object detection", "3D printing", "Motor control", "Path planning"], "answer": 0, "source": "Ultralytics YOLO Quickstart"},
+    {"q": "What does SLAM stand for?", "options": ["Simultaneous Localization and Mapping", "Systematic Learning and Modelling", "Sensor-linked Autonomous Motion", "Sequential Location and Measurement"], "answer": 0, "source": "14 Lectures on Visual SLAM: From Theory to Practice (English)"}
+   ],
    "startHere": "OpenCV-Python Tutorials (official docs)",
    "note": "Suggested order: OpenCV docs → freeCodeCamp in parallel (Weeks 1–2) → Columbia Courses 1/3/4 → YOLO (detect + track on sim camera frames) → Open3D (depth → point cloud → obstacle distance) → slambook Ch. 2–5/7 only.",
    "resources": [
@@ -1095,6 +1119,12 @@
   {
    "domain": "AI and Machine Learning for Robotics",
    "slug": "ai-ml",
+   "mentor": {"name": "Bandit", "role": "AI and reinforcement-learning mentor", "greeting": "Ask me about ML, RL and training — I'll point you at the right resource in our AI & ML path."},
+   "quiz": [
+    {"q": "What does PPO stand for in reinforcement learning?", "options": ["Proximal Policy Optimization", "Parallel Planning Operation", "Predictive Policy Output", "Probabilistic Path Optimizer"], "answer": 0, "source": "Hugging Face Deep Reinforcement Learning Course"},
+    {"q": "On the AI & ML path, which Kaggle course do you start with?", "options": ["Python", "Intro to Machine Learning", "Deep Learning", "SQL"], "answer": 0, "source": "Kaggle Learn — Python"},
+    {"q": "What does a reward function do in reinforcement learning?", "options": ["Scores how good the robot's actions are", "Draws the robot's path", "Speeds up the simulation", "Stores the training data"], "answer": 0, "source": "Hugging Face Deep Reinforcement Learning Course"}
+   ],
    "startHere": "Kaggle Learn Python → Intro to Machine Learning",
    "note": "MuJoCo Playground's official site returned HTTP 404, so it is not listed — reach it through the Open Duck Mini repo instead.",
    "resources": [
@@ -1190,6 +1220,12 @@
   {
    "domain": "ROS, Simulation and Digital Twin",
    "slug": "ros-sim",
+   "mentor": {"name": "Simone", "role": "ROS and simulation mentor", "greeting": "Ask me about ROS 2, URDF and Gazebo — I'll point you at the right resource in our ROS / Simulation path."},
+   "quiz": [
+    {"q": "What does a URDF file describe?", "options": ["A robot's links, joints and structure", "A Wi-Fi network", "A training dataset", "A PCB layout"], "answer": 0, "source": "Articulated Robotics — Build a Mobile Robot tutorial series"},
+    {"q": "In ROS 2, which mechanism do nodes use to publish data to many subscribers?", "options": ["Topics", "Services", "Actions", "Parameters"], "answer": 0, "source": "Introduction to ROS Part 2: Getting Started with ROS 2 Services and Topics"},
+    {"q": "Which Gazebo version is paired with ROS 2 Jazzy in our stack?", "options": ["Classic", "Harmonic", "Fortress", "Garden"], "answer": 1, "source": "Gazebo Harmonic — Getting Started"}
+   ],
    "startHere": "Official ROS 2 Tutorials (Jazzy) → Articulated Robotics",
    "note": "No single resource teaches 'digital twin' as a named course; the twin emerges from using one URDF/Xacro + ros2_control description across RViz, Gazebo and (later) hardware.",
    "resources": [
@@ -1276,6 +1312,12 @@
   {
    "domain": "Drones and Autonomous Navigation",
    "slug": "navigation",
+   "mentor": {"name": "Atlas", "role": "Navigation and mapping mentor", "greeting": "Ask me about path planning, maps and SLAM — I'll point you at the right resource in our Navigation path."},
+   "quiz": [
+    {"q": "What does the A* algorithm find?", "options": ["The lowest-cost path on a grid or graph", "The fastest motor speed", "The best camera angle", "The shortest Wi-Fi route"], "answer": 0, "source": "Introduction to the A* Algorithm"},
+    {"q": "What is PythonRobotics?", "options": ["A collection of robotics algorithms in Python", "A robot kit you buy", "A drone flight app", "A 3D printer manual"], "answer": 0, "source": "PythonRobotics"},
+    {"q": "What does each cell in an occupancy grid store?", "options": ["Whether it is free, occupied or unknown", "The robot's speed", "The Wi-Fi signal", "The battery level"], "answer": 0, "source": "Nav2 Quickstart (official Nav2 docs)"}
+   ],
    "startHere": "PythonRobotics",
    "note": "Scope note for MicroDuck: this team's navigation work is 2D autonomous movement in simulation — grid planning, waypoints, obstacle avoidance — not drone flight. Nav2 and most resources are wheeled-robot-centric; planning/mapping/frames concepts transfer directly, the low-level controller does not. PythonRobotics is the one resource with an explicit bipedal planner.",
    "resources": [
@@ -1378,5 +1420,7 @@
     }
    ]
   }
- ]
+ ],
+ "meetings": [],
+ "announcements": []
 }
