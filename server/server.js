@@ -63,8 +63,8 @@ async function auth(req, res, next) {
     req.session = s; req.token = token; next();
   } catch (err) { next(err); }
 }
-function requireAdmin(req, res, next) {
-  if (req.session.role !== 'Admin') return res.status(403).json({ error: 'Admin only.' });
+function requireAdminOrMentor(req, res, next) {
+  if (req.session.role !== 'Admin' && req.session.role !== 'Mentor') return res.status(403).json({ error: 'Admin or Mentor only.' });
   next();
 }
 
@@ -102,7 +102,7 @@ app.post('/api/admin/bootstrap', ah(async (req, res) => {
   res.json({ ok: true, message: 'Admin created. Use the Admin tab to set codes for everyone else.' });
 }));
 
-app.post('/api/admin/set-code', auth, requireAdmin, ah(async (req, res) => {
+app.post('/api/admin/set-code', auth, requireAdminOrMentor, ah(async (req, res) => {
   const { name, code, role } = req.body || {};
   const all = await store.getUsers();
   const user = all.find((u) => u.name === name);
@@ -113,7 +113,7 @@ app.post('/api/admin/set-code', auth, requireAdmin, ah(async (req, res) => {
   res.json({ ok: true });
 }));
 
-app.post('/api/admin/add-member', auth, requireAdmin, ah(async (req, res) => {
+app.post('/api/admin/add-member', auth, requireAdminOrMentor, ah(async (req, res) => {
   const { name, domain } = req.body || {};
   if (!name || !domain) return res.status(400).json({ error: 'Name and domain are required.' });
   const all = await store.getUsers();
@@ -122,15 +122,16 @@ app.post('/api/admin/add-member', auth, requireAdmin, ah(async (req, res) => {
   await store.saveUsers(all); res.json({ ok: true });
 }));
 
-// Add a member / mentor (admin only). Body: { name, domain, code, role }.
-// Domain must be one of the 7 real team names; role must be Member /
-// Mentor / Admin. Returns the created member — the code is never echoed.
+// Add a member / mentor (admin or mentor). Body: { name, domain, code, role }.
+// Domain must be one of the 7 real team names — or "Mentors" for a mentor
+// with no domain team (only valid when role is Mentor). Returns the
+// created member — the code is never echoed.
 const TEAM_NAMES = [...new Set(store.MEMBERS.map((m) => m.domain))];
-app.post('/api/admin/members', auth, requireAdmin, ah(async (req, res) => {
+app.post('/api/admin/members', auth, requireAdminOrMentor, ah(async (req, res) => {
   const { name, domain, code, role } = req.body || {};
   const cleanName = String(name || '').trim();
   if (!cleanName) return res.status(400).json({ error: 'A member name is required.' });
-  if (!TEAM_NAMES.includes(domain)) return res.status(400).json({ error: 'Unknown domain — pick one of the club\'s 7 teams.' });
+  if (!TEAM_NAMES.includes(domain) && !(domain === 'Mentors' && role === 'Mentor')) return res.status(400).json({ error: 'Unknown domain — pick one of the club\'s 7 teams, or "Mentors" for a mentor with no domain team.' });
   if (!code) return res.status(400).json({ error: 'A login code is required.' });
   if (!['Member', 'Mentor', 'Admin'].includes(role)) return res.status(400).json({ error: 'Role must be Member, Mentor or Admin.' });
   const all = await store.getUsers();
@@ -140,7 +141,7 @@ app.post('/api/admin/members', auth, requireAdmin, ah(async (req, res) => {
   res.status(201).json({ name: member.name, domain: member.domain, role: member.role, githubUsername: null });
 }));
 
-app.post('/api/admin/remove-member', auth, requireAdmin, ah(async (req, res) => {
+app.post('/api/admin/remove-member', auth, requireAdminOrMentor, ah(async (req, res) => {
   const { name } = req.body || {};
   const all = await store.getUsers();
   await store.saveUsers(all.filter((u) => u.name !== name));
@@ -300,6 +301,26 @@ app.post('/api/photos', auth, ah(async (req, res) => {
   photos[req.session.name] = photo;
   await store.savePhotos(photos);
   res.json({ ok: true });
+}));
+
+// ---------- meetings ----------
+// GET /api/meetings is public (the Meetings page is member-visible). POST
+// needs a logged-in Admin or Mentor session. A meeting needs a title and a
+// parseable date+time; purpose / expected outcome are optional text.
+// Stored like logs/questions (arc:meetings).
+app.get('/api/meetings', ah(async (req, res) => {
+  res.json(await store.getMeetings());
+}));
+
+app.post('/api/meetings', auth, requireAdminOrMentor, ah(async (req, res) => {
+  const { title, date, purpose, expectedOutcome } = req.body || {};
+  const cleanTitle = String(title || '').trim();
+  if (!cleanTitle) return res.status(400).json({ error: 'A meeting title is required.' });
+  if (!date || isNaN(new Date(date))) return res.status(400).json({ error: 'A valid meeting date and time are required.' });
+  const m = { id: crypto.randomUUID(), title: cleanTitle, date, purpose: String(purpose || '').trim(), expectedOutcome: String(expectedOutcome || '').trim(), createdBy: req.session.name, createdAt: new Date().toISOString() };
+  const all = await store.getMeetings();
+  all.unshift(m); await store.saveMeetings(all);
+  res.status(201).json(m);
 }));
 
 app.get('/', (req, res) => res.json({ ok: true, service: 'arc-club-server', docs: 'See README.md. Frontend lives in /frontend, deploy it to GitHub Pages.' }));
