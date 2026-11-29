@@ -35,7 +35,7 @@ p{color:var(--mu);margin:0 0 16px}
 .card::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.card::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
 .card h3{margin:0 0 4px;font:600 19px var(--sans)}
 .card .who{font:400 11px var(--mono);letter-spacing:.18em;color:var(--ac);text-transform:uppercase}
-.login-form{display:none}
+.login-form{display:block}
 .card.open .login-form{display:block}
 .card.open{border-color:var(--ac)}
 .fld{width:100%;background:transparent;border:1px solid var(--ln);color:var(--tx);font:400 14px var(--sans);padding:12px;margin-top:10px;outline:0}
@@ -67,7 +67,7 @@ select.fld option{background:var(--bg);color:var(--tx)}
 <p>Members and mentors log in with the code the club admin gave them. Pick who you are first — the form is the same, and the backend works out your role from your account.</p>
 <p class="hint" id="alreadyIn" hidden></p>
 
-<div class="card" id="memberCard">
+<div class="card open" id="memberCard">
 <div class="who">Member</div>
 <h3>I'm a member</h3>
 <p>Log in with your name and club code to see your learning paths, mentor, goals and daily log.</p>
@@ -79,10 +79,10 @@ select.fld option{background:var(--bg);color:var(--tx)}
 </div>
 </div>
 
-<div class="card" id="mentorCard">
+<div class="card open" id="mentorCard">
 <div class="who">Mentor</div>
 <h3>I'm a mentor</h3>
-<p>Mentors log in the same way — with their name and club code. Your mentor role comes from your account, so you get the same dashboard plus the admin link if you're also an admin.</p>
+<p>Mentors log in the same way — with their name and club code. Your mentor role comes from your account: you can set meetings, issue codes and add members, just like an admin.</p>
 <div class="login-form">
 <select class="fld" id="loginNameMentor"></select>
 <input class="fld" id="loginCodeMentor" type="password" placeholder="Club code" autocomplete="off">
@@ -108,12 +108,6 @@ async function loadNames(){
   const sorted=[...names].sort();
   ['loginNameMember','loginNameMentor'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=sorted.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');});
 }
-function setOpen(which){
-  document.getElementById('memberCard').classList.toggle('open',which==='member');
-  document.getElementById('mentorCard').classList.toggle('open',which==='mentor');
-}
-document.getElementById('memberCard').addEventListener('click',e=>{if(e.target.closest('select,input,button'))return;setOpen('member');});
-document.getElementById('mentorCard').addEventListener('click',e=>{if(e.target.closest('select,input,button'))return;setOpen('mentor');});
 async function doLogin(nameSel,codeInp,errEl,btn){
   const name=document.getElementById(nameSel).value,code=document.getElementById(codeInp).value,err=document.getElementById(errEl);
   if(!code){err.textContent='Enter your club code.';err.hidden=false;return;}
@@ -130,7 +124,6 @@ document.getElementById('doLoginMentor').onclick=e=>{e.stopPropagation();doLogin
 document.getElementById('loginCodeMember').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('doLoginMember').click();});
 document.getElementById('loginCodeMentor').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('doLoginMentor').click();});
 try{const s=JSON.parse(localStorage.getItem('arc_session')||'null');if(s&&s.name){const el=document.getElementById('alreadyIn');el.hidden=false;el.innerHTML='Already logged in as <b>'+esc(s.name)+'</b> — <a href="./" style="color:var(--ac)">open the dashboard →</a>';}}catch(e){}
-setOpen('member');
 loadNames();
 </script>
 </body>
