@@ -430,7 +430,7 @@ async function loadSim(){
     await Promise.all(meshNames.map(async f=>{
       const r=await fetch(ODM_BASE+f);
       if(!r.ok)throw new Error(f+' '+r.status);
-      vfs.addBuffer(f,await r.arrayBuffer());
+      vfs.addBuffer(f,new Uint8Array(await r.arrayBuffer()));
       setDuckState(`LOADING DUCK… ${Math.round(++done/meshNames.length*100)}%`);
     }));
     /* parseXMLString cannot resolve <include> — inline robot_motors.xml first */
