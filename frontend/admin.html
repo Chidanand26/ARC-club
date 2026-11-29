@@ -177,8 +177,8 @@
 
   <div class="card hidden" id="step2">
     <p class="eyebrow">Step 2 · Log in</p>
-    <h2>Log in as admin</h2>
-    <p>Use the admin code you created in step 1.</p>
+    <h2>Log in</h2>
+    <p>Use your code — admins and mentors log in here.</p>
     <label>Your name
       <input id="loginName" value="Chidanand" autocomplete="off">
     </label>
@@ -198,7 +198,7 @@
     <div class="card" id="addMemberCard" style="margin-top:1rem">
       <p class="eyebrow">Add a member or mentor</p>
       <h2>Add someone new</h2>
-      <p>They appear on the roster and can log in with the code you set here. Only the admin (Chidanand) can add people — a Mentor role can log in and mentor, but cannot add members.</p>
+      <p>They appear on the roster and can log in with the code you set here. Admins and mentors can add people and issue codes — anyone logged in here has the same powers.</p>
       <label>Name (as it should appear on the roster)
         <input id="addName" autocomplete="off">
       </label>
@@ -446,7 +446,7 @@ async function loadMembers() {
       box.appendChild(row);
     });
   } catch (e) {
-    box.textContent = 'Could not load members — check your connection and try again.';
+        box.textContent = 'Could not load members — check your connection and try again.';
   }
 }
 
@@ -458,7 +458,7 @@ async function fillAddDomains() {
     const r = await fetch('data.json');
     if (r.ok) { const d = await r.json(); if (d.teams && d.teams.length) teams = d.teams.map((t) => t.domain); }
   } catch (e) { /* fall back to the hardcoded list */ }
-  $('addDomain').innerHTML = teams.map((t) => '<option>' + t + '</option>').join('');
+  $('addDomain').innerHTML = teams.map((t) => '<option>' + t + '</option>').join('') + '<option value="Mentors">Mentors — no domain team</option>';
 }
 fillAddDomains();
 $('addGenBtn').addEventListener('click', () => { $('addCode').value = randomCode(); $('addCode').focus(); });
@@ -489,4 +489,4 @@ if (token && myName) {
 }
 </script>
 </body>
-</html>
+</html>    
