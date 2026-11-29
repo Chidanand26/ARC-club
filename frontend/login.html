@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARC · Log in</title>
+<meta name="description" content="Log in to the ARC Mission Control dashboard — Autonomous Robotics Club, KLE Technological University, Hubballi. Members and mentors sign in with a club code; everyone else can look around the club overview.">
+<link rel="icon" href="assets/logo.png">
+<script>try{if(JSON.parse(localStorage.getItem("theme"))==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#08090a;--pn:rgba(14,15,17,.72);--ln:#2a2c30;--tx:#ece9e2;--mu:#8d8a84;--glow:#20130a;--vig:rgba(8,9,10,.85);--sh:0 18px 50px -24px rgba(0,0,0,.7);--ac:#ff5a1f;--sans:'Archivo',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.5 var(--sans);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(900px 640px at 72% 46%,var(--glow),var(--bg) 74%) fixed}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 70% 40%,transparent 30%,var(--vig))}
+header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--ln)}
+main{position:relative;z-index:2;padding-top:120px}
+.hud{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 8px;font:400 11px var(--mono);letter-spacing:.1em;color:var(--mu)}
+.hud b{color:var(--tx);font:800 16px var(--sans);letter-spacing:.16em}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:30px;height:30px;border-radius:50%;flex:none;display:block}
+.hud .r{display:flex;align-items:center;gap:14px}
+.page{display:block;max-width:1100px;margin:0 auto;padding:34px 20px 120px}
+.col{max-width:480px}
+.col.wide{max-width:760px}
+.tag{font:400 11px var(--mono);letter-spacing:.18em;color:var(--ac);text-transform:uppercase;margin-bottom:14px}
+h1{font:800 clamp(44px,9vw,104px)/.9 var(--sans);letter-spacing:-.04em;margin:0 0 20px}
+h2{font:800 clamp(28px,4.4vw,46px)/1 var(--sans);letter-spacing:-.03em;margin:0 0 20px}
+p{color:var(--mu);margin:0 0 16px}
+.hint{font:400 11px var(--mono);color:var(--mu);letter-spacing:.08em}
+.card{background:var(--pn);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--ln);padding:22px;position:relative;box-shadow:var(--sh);margin-top:16px;cursor:pointer}
+.card::before,.card::after{content:"";position:absolute;width:10px;height:10px;border:0 solid var(--ac)}
+.card::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.card::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.card h3{margin:0 0 4px;font:600 19px var(--sans)}
+.card .who{font:400 11px var(--mono);letter-spacing:.18em;color:var(--ac);text-transform:uppercase}
+.login-form{display:none}
+.card.open .login-form{display:block}
+.card.open{border-color:var(--ac)}
+.fld{width:100%;background:transparent;border:1px solid var(--ln);color:var(--tx);font:400 14px var(--sans);padding:12px;margin-top:10px;outline:0}
+.fld:focus{border-color:var(--ac)}
+select.fld option{background:var(--bg);color:var(--tx)}
+.err{color:#ff7a3c;font:400 12px var(--mono);margin-top:10px}
+.btn{all:unset;box-shadow:0 8px 22px -8px rgba(255,90,31,.7);cursor:pointer;display:inline-block;margin-top:12px;padding:13px 22px;background:var(--ac);color:#17181b;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;transition:transform .2s}
+.btn:active{transform:scale(.97)}.btn:hover{transform:translateX(4px)}
+.qlink{display:block;background:var(--pn);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--ln);padding:16px;color:var(--tx);text-decoration:none;font:600 15px var(--sans);transition:border-color .2s,transform .2s;margin-top:16px}
+.qlink:hover{border-color:var(--ac);transform:translateY(-2px)}
+.qlink span{display:block;font:400 11px var(--mono);color:var(--mu);margin-top:6px;letter-spacing:.06em}
+#th{all:unset;cursor:pointer;pointer-events:auto;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--ln);background:var(--pn);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--tx);transition:border-color .2s}
+#th:hover{border-color:var(--ac)}#th svg{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+:root[data-theme="light"] #th svg{transform:rotate(180deg)}
+:root[data-theme="light"]{--bg:#ebe7de;--pn:rgba(252,250,246,.74);--ln:#d6d1c6;--tx:#17181b;--mu:#6e6b64;--glow:#fdfbf7;--vig:rgba(222,217,206,.85);--sh:0 18px 50px -20px rgba(60,40,20,.35),0 1px 0 #fff inset;color-scheme:light}
+@media(max-width:760px){main{padding-top:112px}.page{padding:24px 16px 100px}.col{max-width:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<div class="hud"><span class="brand"><img class="logo" src="assets/logo.png" alt="ARC logo"><b>ARC</b></span><span class="r"><button id="th" aria-label="Toggle light or dark theme"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button></span></div>
+</header>
+<main>
+<section class="page"><div class="col wide">
+<div class="tag">Autonomous Robotics Club</div>
+<h1>Log in.</h1>
+<p>Members and mentors log in with the code the club admin gave them. Pick who you are first — the form is the same, and the backend works out your role from your account.</p>
+<p class="hint" id="alreadyIn" hidden></p>
+
+<div class="card" id="memberCard">
+<div class="who">Member</div>
+<h3>I'm a member</h3>
+<p>Log in with your name and club code to see your learning paths, mentor, goals and daily log.</p>
+<div class="login-form">
+<select class="fld" id="loginNameMember"></select>
+<input class="fld" id="loginCodeMember" type="password" placeholder="Club code" autocomplete="off">
+<div class="err" id="loginErrorMember" hidden></div>
+<button class="btn" id="doLoginMember">Log in as member</button>
+</div>
+</div>
+
+<div class="card" id="mentorCard">
+<div class="who">Mentor</div>
+<h3>I'm a mentor</h3>
+<p>Mentors log in the same way — with their name and club code. Your mentor role comes from your account, so you get the same dashboard plus the admin link if you're also an admin.</p>
+<div class="login-form">
+<select class="fld" id="loginNameMentor"></select>
+<input class="fld" id="loginCodeMentor" type="password" placeholder="Club code" autocomplete="off">
+<div class="err" id="loginErrorMentor" hidden></div>
+<button class="btn" id="doLoginMentor">Log in as mentor</button>
+</div>
+</div>
+
+<p class="hint" style="margin-top:16px">Codes are issued by the club admin — ask Chidanand if you don't have one.</p>
+<a class="qlink" href="./">Just looking around? See the club overview →<span>What we are building, and our team — no login needed.</span></a>
+</div></section>
+</main>
+<script>
+const API='https://arc-club-opal.vercel.app';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let theme=document.documentElement.dataset.theme||'dark';
+$('#th').onclick=()=>{theme=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('theme',JSON.stringify(theme))}catch(e){}};
+async function loadNames(){
+  const names=new Set();
+  try{const r=await fetch('data.json');if(r.ok){const d=await r.json();d.teams.forEach(t=>t.members.forEach(m=>names.add(m.name)));}}catch(e){}
+  try{const r=await fetch(API+'/api/members');if(r.ok){const ms=await r.json();if(Array.isArray(ms))ms.forEach(m=>names.add(m.name));}}catch(e){}
+  const sorted=[...names].sort();
+  ['loginNameMember','loginNameMentor'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=sorted.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');});
+}
+function setOpen(which){
+  document.getElementById('memberCard').classList.toggle('open',which==='member');
+  document.getElementById('mentorCard').classList.toggle('open',which==='mentor');
+}
+document.getElementById('memberCard').addEventListener('click',e=>{if(e.target.closest('select,input,button'))return;setOpen('member');});
+document.getElementById('mentorCard').addEventListener('click',e=>{if(e.target.closest('select,input,button'))return;setOpen('mentor');});
+async function doLogin(nameSel,codeInp,errEl,btn){
+  const name=document.getElementById(nameSel).value,code=document.getElementById(codeInp).value,err=document.getElementById(errEl);
+  if(!code){err.textContent='Enter your club code.';err.hidden=false;return;}
+  btn.disabled=true;
+  try{
+    const r=await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,code})});
+    if(r.ok){const session=await r.json();localStorage.setItem('arc_session',JSON.stringify(session));window.__redirectTarget='./';window.location.href='./';return;}
+    const d=await r.json().catch(()=>({}));err.textContent=d.error||'Login failed.';err.hidden=false;
+  }catch(e){err.textContent='Could not reach the backend — check your connection and try again.';err.hidden=false;}
+  btn.disabled=false;
+}
+document.getElementById('doLoginMember').onclick=e=>{e.stopPropagation();doLogin('loginNameMember','loginCodeMember','loginErrorMember',e.currentTarget);};
+document.getElementById('doLoginMentor').onclick=e=>{e.stopPropagation();doLogin('loginNameMentor','loginCodeMentor','loginErrorMentor',e.currentTarget);};
+document.getElementById('loginCodeMember').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('doLoginMember').click();});
+document.getElementById('loginCodeMentor').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('doLoginMentor').click();});
+try{const s=JSON.parse(localStorage.getItem('arc_session')||'null');if(s&&s.name){const el=document.getElementById('alreadyIn');el.hidden=false;el.innerHTML='Already logged in as <b>'+esc(s.name)+'</b> — <a href="./" style="color:var(--ac)">open the dashboard →</a>';}}catch(e){}
+setOpen('member');
+loadNames();
+</script>
+</body>
+</html>
