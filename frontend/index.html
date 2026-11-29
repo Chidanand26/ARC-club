@@ -30,7 +30,7 @@ nav#tabs a.on{background:var(--ac);color:#17181b}
 .page.active{display:block}
 #page-home.active{display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 260px)}
 .col{max-width:480px}
-.col.wide{max-width:760px}
+.col.wide{max-width:920px}
 .tag{font:400 11px var(--mono);letter-spacing:.18em;color:var(--ac);text-transform:uppercase;margin-bottom:14px}
 h1{font:800 clamp(44px,9vw,104px)/.9 var(--sans);letter-spacing:-.04em;margin:0 0 20px;font-variant-numeric:tabular-nums}
 h2{font:800 clamp(28px,4.4vw,46px)/1 var(--sans);letter-spacing:-.03em;margin:0 0 20px}
@@ -83,7 +83,7 @@ body{background:radial-gradient(900px 640px at 72% 46%,var(--glow),var(--bg) 74%
 :root[data-theme="light"] #th svg{transform:rotate(180deg)}
 :root[data-theme="light"]{--bg:#ebe7de;--pn:rgba(252,250,246,.74);--ln:#d6d1c6;--tx:#17181b;--mu:#6e6b64;--glow:#fdfbf7;--vig:rgba(222,217,206,.85);--h0:#dfdacf;--h1:#ffcfb4;--h2:#ff8f60;--sh:0 18px 50px -20px rgba(60,40,20,.35),0 1px 0 #fff inset;--shn:0 12px 36px -12px rgba(60,40,20,.35);color-scheme:light}
 
-.col.wide{max-width:760px}
+.col.wide{max-width:920px}
 .sub{font:600 16px var(--sans);margin:24px 0 8px}
 .res{padding:16px 0;border-bottom:1px solid var(--ln)}
 .res:last-child{border-bottom:0}
@@ -138,17 +138,17 @@ nav#tabs a.locked .bdg{margin-left:4px}
 <section class="page" id="page-domains"><div class="col wide card rv"><div class="tag">Domain paths</div><h2>Pick a domain. Go deep.</h2><p>Seven interest tracks — choose one and go deep.</p><div class="dsw" id="domSw"></div><div id="domDetail"><p class="hint">Loading domain paths…</p></div><div id="domQuestions"></div></div></section>
 <section class="page" id="page-microduck"><div class="col card rv"><div class="tag">MicroDuck · 8-week roadmap</div><h2>Simulation-first biped.</h2>
 <div class="weeks" id="wk"></div><div class="hint">WEEK 1 OF 8 · RESEARCH AND FUNDAMENTALS</div></div><div class="col wide card rv" style="margin-top:16px"><div class="tag">MicroDuck · The build</div><h2>The build in detail.</h2><div id="duckDetail"><p class="hint">Loading MicroDuck…</p></div></div></section>
-<section class="page" id="page-teams"><div class="col wide card rv"><div class="tag">Teams</div><h2>Seven domain teams.</h2><p>Every member and their task.</p><div id="teamsList"><p class="hint">Loading teams…</p></div></div></section>
+<section class="page" id="page-teams"><div class="col wide card rv"><div class="tag">Teams</div><h2>Seven domain teams.</h2><p>Every member and their task.</p><div id="mentorsCard"></div><div id="teamsList"><p class="hint">Loading teams…</p></div></div></section>
 <section class="page" id="page-log"><div class="col card rv"><div class="tag">Daily log</div>
 <div class="row"><div class="streak" id="st">0</div><div class="hint">DAY STREAK</div></div>
 <div class="heat" id="heat"></div><textarea id="note" placeholder="What did you build today?"></textarea><button class="btn" id="commit">Commit log</button><button class="btn" id="ghBtn" style="background:transparent;border:1px solid var(--ln);color:var(--tx);box-shadow:none">Connect GitHub</button><div class="hint" id="ghStatus" style="margin-top:10px"></div></div></section>
 <section class="page" id="page-plan"><div class="col card rv"><div class="tag">Semester plan</div><div id="planList"><p class="hint">Loading plan…</p></div></div></section>
 <section class="page" id="page-mentor"><div class="col wide card rv"><div class="tag">Mentor</div><h2>Ask your domain mentor.</h2><p>One mentor per domain. Ask about your domain's learning resources — or about the club itself: what's going on, meetings, the team, the plan, MicroDuck. If a question isn't covered, they'll say so and point you at the Start Here resource.</p><div class="dsw" id="mentorSw"></div><div id="mentorDetail"><p class="hint">Loading mentor…</p></div><div class="sub">Ask <span id="mentorAskName">your mentor</span></div><textarea id="askBox" placeholder="Ask about something in this domain…"></textarea><button class="btn" id="askBtn">Ask</button> <button class="btn" id="voiceBtn" style="background:transparent;border:1px solid var(--ln);color:var(--tx);box-shadow:none">Talk</button><div class="hint" id="voiceStatus" style="margin-top:8px">Tap Talk and speak your question — the mentor answers out loud.</div><div id="askOut" style="margin-top:14px"></div><div class="sub">Your Gemini key (optional)</div><p class="hint">Paste your own free Gemini API key to get AI answers from your mentor. The key stays only in this browser on this device — it is never sent to the club backend or to other members. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--ac)">Get a free key at Google AI Studio</a>.</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="fld" id="gemKey" type="password" placeholder="Gemini API key" autocomplete="off" style="flex:1;min-width:180px;margin-top:0"><button class="btn" id="saveKey" style="margin-top:0">Save key</button><button class="btn" id="clearKey" style="background:transparent;border:1px solid var(--ln);color:var(--tx);box-shadow:none;margin-top:0">Clear</button></div><div class="hint" id="keyStatus" style="margin-top:8px"></div><div class="sub">Check yourself — 3 questions, 80% to pass</div><div id="quizBox"></div><div id="quizOut" style="margin-top:12px"></div></div></section>
-<section class="page" id="page-meetings"><div class="col wide card rv"><div class="tag">Meetings</div><h2>Meetings.</h2><div id="meetList"><p class="hint">Loading…</p></div></div></section>
+<section class="page" id="page-meetings"><div class="col wide card rv"><div class="tag">Meetings</div><h2>Meetings.</h2><div id="meetList"><p class="hint">Loading…</p></div><div id="meetForm" style="margin-top:16px"></div></div></section>
 <section class="page" id="page-status"><div class="col wide card rv"><div class="tag">Club status</div><h2>What's going on.</h2><div id="statusBody"><p class="hint">Loading…</p></div></div></section>
 </main>
 <div class="foot" id="foot"></div>
-<div class="ovl" id="loginOvl" hidden><div class="card modal"><div class="tag">Log in to ARC</div><h2 style="font-size:26px;margin-bottom:8px">Club code</h2><p>Choose your name, enter the code your admin gave you.</p><select class="fld" id="loginName"></select><input class="fld" id="loginCode" type="password" placeholder="Club code" autocomplete="off"><div class="err" id="loginError" hidden></div><button class="btn" id="doLogin">Log in</button><button class="btn" id="closeLogin" style="background:transparent;border:1px solid var(--ln);color:var(--tx);box-shadow:none">Cancel</button><p class="hint" style="margin-top:12px">Prefer the full login page? <a href="./login.html" style="color:var(--ac)">Open it →</a> · Mentors log in the same way, with the Mentor card there.</p></div></div>
+<div class="ovl" id="loginOvl" hidden><div class="card modal"><div class="tag">Log in to ARC</div><h2 style="font-size:26px;margin-bottom:8px">Club code</h2><p>Choose your name, enter the code your admin gave you.</p><p class="hint" style="margin-top:8px">Mentors log in here too — pick your name and enter the code the admin gave you.</p><select class="fld" id="loginName"></select><input class="fld" id="loginCode" type="password" placeholder="Club code" autocomplete="off"><div class="err" id="loginError" hidden></div><button class="btn" id="doLogin">Log in</button><button class="btn" id="closeLogin" style="background:transparent;border:1px solid var(--ln);color:var(--tx);box-shadow:none">Cancel</button><p class="hint" style="margin-top:12px">Prefer the full login page? <a href="./login.html" style="color:var(--ac)">Open it →</a> · Mentors log in the same way, with the Mentor card there.</p></div></div>
 <script>
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -181,6 +181,8 @@ async function loadData(){
   refreshWorkFeed();
   refreshQuestions();
   refreshPhotos();
+  refreshMeetings();
+  refreshMentors();
 }
 function renderCounters(){
   const members=DATA.teams.reduce((a,t)=>a+t.members.length,0);
@@ -280,7 +282,7 @@ function fillLoginNames(){
 /* auth */
 function updateAuthUI(){
   const chip=$('#userChip'),lb=$('#loginBtn'),lo=$('#logoutBtn'),al=$('#adminLink');
-  if(session){chip.hidden=false;chip.textContent=session.name+' · '+session.role+(session.githubConnected?' · GH':'');lb.hidden=true;lo.hidden=false;al.hidden=session.role!=='Admin';}
+  if(session){chip.hidden=false;chip.textContent=session.name+' · '+session.role+(session.githubConnected?' · GH':'');lb.hidden=true;lo.hidden=false;al.hidden=!(session.role==='Admin'||session.role==='Mentor');}
   else{chip.hidden=true;lb.hidden=false;lo.hidden=true;al.hidden=true;}
   renderTabs();
 }
@@ -289,7 +291,7 @@ function closeLogin(){$('#loginOvl').hidden=true}
 $('#loginBtn').onclick=openLogin;
 $('#closeLogin').onclick=closeLogin;
 $('#loginOvl').onclick=e=>{if(e.target.id==='loginOvl')closeLogin()};
-$('#logoutBtn').onclick=async()=>{if(session&&session.token&&session.token!=='local'){try{await fetch(API+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+session.token}})}catch(e){}}session=null;localStorage.removeItem('arc_session');updateAuthUI();reloadGoals();renderHome();renderMentor();toast('LOGGED OUT')};
+$('#logoutBtn').onclick=async()=>{if(session&&session.token&&session.token!=='local'){try{await fetch(API+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+session.token}})}catch(e){}}session=null;localStorage.removeItem('arc_session');updateAuthUI();reloadGoals();renderHome();renderMentor();renderMeetings();toast('LOGGED OUT')};
 $('#doLogin').onclick=async()=>{
   const name=$('#loginName').value,code=$('#loginCode').value,err=$('#loginError');
   if(!code){err.textContent='Enter your club code.';err.hidden=false;return}
@@ -298,7 +300,7 @@ $('#doLogin').onclick=async()=>{
     if(r.ok){session=await r.json();localStorage.setItem('arc_session',JSON.stringify(session));closeLogin();updateAuthUI();toast('LOGGED IN · '+session.name.toUpperCase());
       const pending=localStorage.getItem('arc_gh_token');
       if(pending){const ok=await claimGithub(pending);$('#ghStatus').textContent=ok?'GitHub connected — future logs also sync to your personal repo.':'GitHub sign-in worked, but linking failed — try Connect GitHub again.';}
-      reloadGoals();refreshLogDates();const _mt=memberTeam();if(_mt){activeDom=_mt.slug;activeMentor=_mt.slug;renderDomains();renderMentor();}renderHome();return}
+      reloadGoals();refreshLogDates();const _mt=memberTeam();if(_mt){activeDom=_mt.slug;activeMentor=_mt.slug;renderDomains();renderMentor();}renderHome();renderMeetings();return}
     const d=await r.json().catch(()=>({}));err.textContent=d.error||'Login failed.';err.hidden=false;
   }catch(e){err.textContent='Could not reach the backend — check your connection and try again.';err.hidden=false}
 };
@@ -668,10 +670,56 @@ function renderHome(){
   if(!allLogs.length){wf.innerHTML='<p class="hint">No work logged yet — be the first to commit a log.</p>';return;}
   wf.innerHTML=allLogs.slice(0,10).map(l=>`<div class="res"><p style="margin:0 0 4px"><b>${esc(l.member)}</b> · <span style="font-size:11px;color:var(--mu);font-family:var(--mono)">${esc(l.date)}</span></p><p style="margin:0;font-size:13px">${esc(l.learned||l.implemented||'')}</p></div>`).join('');
 }
+/* meetings: stored on the backend; admins and mentors can set them.
+   meetingList() is the single source for the Meetings page, the Status
+   page and the mentor — fetched meetings when loaded, DATA.meetings
+   only while the API fetch has failed, so they can never disagree. */
+let allMeetings=[],meetingsLoaded=false;
+async function refreshMeetings(){
+  try{const r=await fetch(API+'/api/meetings');if(!r.ok)throw 0;allMeetings=await r.json();meetingsLoaded=true;}
+  catch(e){allMeetings=[];meetingsLoaded=false;}
+  renderMeetings();renderStatus();
+}
+function meetingList(){return meetingsLoaded?allMeetings:(DATA.meetings||[]);}
 function renderMeetings(){
   const el=$('#meetList'); if(!el||!DATA) return;
-  const ms=DATA.meetings||[];
-  el.innerHTML=ms.length?ms.map(m=>`<div class="res"><h3 style="margin:0 0 4px">${esc(m.title)}</h3><p style="font-size:12px;color:var(--mu);font-family:var(--mono);margin:0 0 8px">${esc(m.date||'')}</p><p style="margin:0 0 6px"><b>Purpose:</b> ${esc(m.purpose||'')}</p><p style="margin:0"><b>Expected outcome:</b> ${esc(m.expectedOutcome||m.outcome||'')}</p></div>`).join(''):'<p class="hint">No meeting scheduled yet — meetings appear here once the club sets one.</p>';
+  const ms=meetingList();
+  const sorted=[...ms].sort((a,b)=>{const da=new Date(a.date||''),db=new Date(b.date||'');if(isNaN(da)&&isNaN(db))return 0;if(isNaN(da))return 1;if(isNaN(db))return -1;return da-db;});
+  el.innerHTML=sorted.length?sorted.map(m=>`<div class="res"><h3 style="margin:0 0 4px">${esc(m.title)}</h3><p style="font-size:12px;color:var(--mu);font-family:var(--mono);margin:0 0 8px">${esc(m.date||'')}${m.createdBy?' · set by '+esc(m.createdBy):''}</p><p style="margin:0 0 6px"><b>Purpose:</b> ${esc(m.purpose||'')}</p><p style="margin:0"><b>Expected outcome:</b> ${esc(m.expectedOutcome||m.outcome||'')}</p></div>`).join(''):'<p class="hint">No meeting scheduled yet — meetings appear here once the club sets one.</p>';
+  const form=$('#meetForm'); if(!form) return;
+  const canSet=session&&(session.role==='Admin'||session.role==='Mentor');
+  if(canSet){
+    form.innerHTML=`<div class="sub">Set a meeting</div><label class="hint" style="display:block;margin:8px 0 4px">Title</label><input class="fld" id="meetTitle" placeholder="e.g. MicroDuck weekly review" style="margin-top:0"><label class="hint" style="display:block;margin:8px 0 4px">Date and time</label><input class="fld" id="meetDate" type="datetime-local" style="margin-top:0"><label class="hint" style="display:block;margin:8px 0 4px">Purpose</label><textarea id="meetPurpose" placeholder="Why are we meeting?"></textarea><label class="hint" style="display:block;margin:8px 0 4px">Expected outcome</label><textarea id="meetOutcome" placeholder="What should be decided or done by the end?"></textarea><button class="btn" id="meetSet">Set meeting</button><div class="hint" id="meetStatus" style="margin-top:8px"></div>`;
+    const b=$('#meetSet');
+    if(b) b.onclick=async()=>{
+      const title=$('#meetTitle').value.trim(),date=$('#meetDate').value,purpose=$('#meetPurpose').value.trim(),expectedOutcome=$('#meetOutcome').value.trim(),st=$('#meetStatus');
+      if(!title){st.textContent='Give the meeting a title first.';return;}
+      if(!date||isNaN(new Date(date))){st.textContent='Pick a valid date and time.';return;}
+      b.disabled=true;
+      try{
+        const r=await fetch(API+'/api/meetings',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.token},body:JSON.stringify({title,date,purpose,expectedOutcome})});
+        if(r.ok){await refreshMeetings();toast('MEETING SET');}
+        else{const e=await r.json().catch(()=>({}));st.textContent=e.error||'Could not set the meeting.';}
+      }catch(e){st.textContent='Could not reach the backend — try again.';}
+      b.disabled=false;
+    };
+  } else if(session){
+    form.innerHTML=`<p class="hint" style="margin-top:12px">Only mentors can set meetings.</p>`;
+  } else {
+    form.innerHTML='';
+  }
+}
+/* club mentors: members whose role is Admin or Mentor, from the live roster */
+let clubMentors=null;
+async function refreshMentors(){
+  try{const r=await fetch(API+'/api/members');if(!r.ok)throw 0;const ms=await r.json();clubMentors=Array.isArray(ms)?ms.filter(m=>m.role==='Admin'||m.role==='Mentor'):null;}
+  catch(e){clubMentors=null;}
+  renderMentorsCard();
+}
+function renderMentorsCard(){
+  const el=$('#mentorsCard'); if(!el) return;
+  const list=(clubMentors&&clubMentors.length)?clubMentors:[{name:'Chidanand',role:'Admin'}];
+  el.innerHTML=`<div class="sub" style="margin-top:0">Club mentors</div>`+list.map(m=>`<div class="res" style="padding:10px 0"><b>${esc(m.name)}</b> <span class="bdg">${esc(m.role)}</span></div>`).join('')+`<p class="hint">Mentors run the club — they can set meetings, issue codes and add members.</p>`;
 }
 /* club status, computed once from real data — the Status page AND the
    mentor both use this, so they can never disagree. */
@@ -682,8 +730,9 @@ function clubStatusSummary(){
   const active=[...new Set(inWeek.map(l=>l.member))];
   const perDomain={};
   logs.forEach(l=>{const k=l.domain||'—';perDomain[k]=(perDomain[k]||0)+1;});
-  const meetings=DATA.meetings||[];
-  const next=meetings.find(m=>m.date&&!isNaN(new Date(m.date))&&new Date(m.date)>=new Date(today+'T00:00:00'));
+  const meetings=meetingList();
+  const future=meetings.filter(m=>m.date&&!isNaN(new Date(m.date))&&new Date(m.date)>=new Date(today+'T00:00:00'));
+  const next=future.sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
   const md=DATA.microduck;
   return {
     logsLoaded, logsOk: allLogs!==null,
