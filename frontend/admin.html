@@ -7,122 +7,121 @@
 <link rel="icon" href="assets/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #050505; --red: #e10600; --surface: #111; --surface2: #1a1a1a;
-    --border: #2a2a2a; --text: #f5f5f5; --muted: #bdbdbd; --green: #7ee2a0; --red-soft: #ff8a80;
+    --bg: #FAFAF9; --accent: #4F46E5; --accent-soft: #EEF2FF; --accent-border: #C7D2FE;
+    --surface: #FFFFFF; --surface2: #F5F5F4;
+    --border: #E7E5E4; --text: #1C1917; --muted: #57534E;
+    --green: #16A34A; --green-soft: #F0FDF4; --green-border: #BBF7D0; --error: #DC2626;
+    --radius: 10px; --shadow: 0 1px 2px rgba(0,0,0,0.05); --shadow-lg: 0 8px 24px rgba(0,0,0,0.08);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; padding: 0 1.2rem 2rem; overflow-x: hidden; }
-  body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-    background:
-      radial-gradient(600px 300px at 15% -5%, rgba(225,6,0,.16), transparent 60%),
-      radial-gradient(500px 260px at 90% 0%, rgba(225,6,0,.10), transparent 60%);
-  }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; padding: 0 1.2rem 2rem; overflow-x: hidden; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   .wrap { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
+  /* ---------- hero ---------- */
   header.hero { text-align: center; padding: 2.2rem 0 1.2rem; position: relative; }
   .hero-logo-wrap { position: relative; width: 96px; height: 96px; margin: 0 auto .6rem; }
-  .hero-logo-wrap::before, .hero-logo-wrap::after {
-    content: ""; position: absolute; inset: -9px; border-radius: 50%;
-    border: 1px dashed rgba(225,6,0,.55);
-  }
-  .hero-logo-wrap::after { inset: -18px; border-style: solid; border-color: rgba(225,6,0,.18); }
-  .hero-logo-wrap img { width: 96px; height: 96px; border-radius: 50%; display: block; box-shadow: 0 0 34px rgba(225,6,0,.45); animation: float 5s ease-in-out infinite; }
+  .hero-logo-wrap img { width: 96px; height: 96px; border-radius: 50%; display: block; border: 1px solid var(--border); box-shadow: var(--shadow-lg); animation: float 5s ease-in-out infinite; }
   @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
   .hero h1 {
-    font-family: 'Anton', sans-serif; font-size: clamp(2.2rem, 9vw, 3.2rem); letter-spacing: .04em;
+    font-weight: 700; font-size: clamp(2.2rem, 9vw, 3.2rem); letter-spacing: -.02em;
     margin: .2rem 0; text-transform: uppercase; line-height: 1;
   }
-  .hero h1 .outline { color: transparent; -webkit-text-stroke: 1.5px var(--text); }
-  .hero h1 .red { color: var(--red); }
+  .hero h1 .outline { color: var(--text); }
+  .hero h1 .red { color: var(--accent); }
   .hero p { color: var(--muted); margin: .4rem 0 0; line-height: 1.5; }
-  .hero p code { color: var(--text); background: var(--surface2); padding: .1rem .35rem; border-radius: 5px; }
+  .hero p code { color: var(--text); background: var(--surface2); border: 1px solid var(--border); padding: .1rem .35rem; border-radius: 5px; }
+  /* ---------- status strip ---------- */
   .status-strip {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: 1rem 0;
   }
   .stat {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: .7rem .5rem; text-align: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: .7rem .5rem; text-align: center; box-shadow: var(--shadow);
   }
-  .stat .num { font-family: 'Anton', sans-serif; font-size: 1.5rem; line-height: 1.1; }
+  .stat .num { font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
   .stat .num.ok { color: var(--green); }
-  .stat .num.bad { color: var(--red-soft); }
+  .stat .num.bad { color: var(--error); }
   .stat .lbl { font-size: .68rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-top: .2rem; }
   .stat .sub { font-size: .72rem; color: var(--muted); }
+  /* ---------- quick links ---------- */
   .links { display: flex; flex-wrap: wrap; gap: .5rem; margin: .4rem 0 1rem; }
   .links a {
     flex: 1 1 auto; text-align: center; text-decoration: none; color: var(--text);
-    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
-    padding: .65rem .7rem; font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: .92rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: .65rem .7rem; font-weight: 500; font-size: .92rem; box-shadow: var(--shadow);
     transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
   }
-  .links a:hover { transform: translateY(-2px); border-color: var(--red); box-shadow: 0 6px 18px rgba(225,6,0,.25); }
+  .links a:hover { transform: translateY(-2px); border-color: var(--accent-border); box-shadow: var(--shadow-lg); }
+  /* ---------- cards ---------- */
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    padding: 1.1rem; margin: 1rem 0; position: relative; overflow: hidden;
+    padding: 1.1rem; margin: 1rem 0; position: relative; box-shadow: var(--shadow);
     transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
   }
-  .card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--red), transparent 70%); opacity: 0; transition: opacity .18s ease; }
-  .card:hover { transform: translateY(-2px); border-color: #3d3d3d; box-shadow: 0 10px 28px rgba(0,0,0,.5); }
-  .card:hover::before { opacity: 1; }
-  .eyebrow { font-family: 'Space Grotesk', sans-serif; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); margin: 0 0 .3rem; }
-  .card h2 { margin: 0 0 .3rem; font-size: 1.15rem; font-family: 'Space Grotesk', sans-serif; }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent-border); box-shadow: var(--shadow-lg); }
+  .eyebrow { font-weight: 600; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0 0 .3rem; }
+  .card h2 { margin: 0 0 .3rem; font-size: 1.15rem; font-weight: 600; letter-spacing: -.02em; }
   .card p { color: var(--muted); line-height: 1.55; margin: .3rem 0 .6rem; }
   label { display: block; font-size: .85rem; color: var(--muted); margin: .7rem 0 .3rem; }
   input, select {
-    width: 100%; padding: .7rem .8rem; border-radius: 10px; border: 1px solid #333;
-    background: var(--surface2); color: #fff; font-size: 1rem;
+    width: 100%; padding: .7rem .8rem; border-radius: var(--radius); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 1rem; box-shadow: var(--shadow);
   }
-  input:focus { outline: 2px solid var(--red); outline-offset: 1px; border-color: var(--red); }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
   button {
-    margin-top: 1rem; width: 100%; padding: .8rem; border: 0; border-radius: 10px;
-    background: var(--red); color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer;
-    font-family: 'Space Grotesk', sans-serif; transition: transform .15s ease, filter .15s ease;
+    margin-top: 1rem; width: 100%; padding: .8rem; border: 0; border-radius: var(--radius);
+    background: var(--accent); color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer;
+    transition: transform .15s ease, background .15s ease;
   }
-  button:hover { filter: brightness(1.15); }
+  button:hover { background: #4338CA; }
   button:active { transform: scale(.98); }
-  button.ghost { background: #222; }
+  button.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
+  button.ghost:hover { background: var(--surface2); }
   button:disabled { opacity: .55; cursor: wait; }
   #msg, #loginMsg { white-space: pre-wrap; margin-top: .8rem; font-size: .95rem; line-height: 1.5; }
   #msg.ok, #loginMsg.ok { color: var(--green); }
-  #msg.err, #loginMsg.err { color: var(--red-soft); }
+  #msg.err, #loginMsg.err { color: var(--error); }
   .hidden { display: none; }
-  a { color: #ff5a4d; }
+  a { color: var(--accent); }
+  /* ---------- member rows ---------- */
   .member {
-    padding: .8rem 0; border-top: 1px solid #222;
+    padding: .8rem 0; border-top: 1px solid var(--border);
   }
   .member:first-of-type { border-top: 0; }
   .member .who { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
-  .member .who b { font-weight: 600; font-family: 'Space Grotesk', sans-serif; }
-  .member .who small { color: #999; font-size: .78rem; }
+  .member .who b { font-weight: 600; }
+  .member .who small { color: var(--muted); font-size: .78rem; }
   .member .gh { font-size: .75rem; color: var(--green); }
-  .member .gh.no { color: #888; }
+  .member .gh.no { color: var(--muted); }
   .member .row { display: flex; gap: .45rem; margin-top: .55rem; }
   .member .row input { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, monospace; font-size: .92rem; }
   .member .row button { width: auto; margin: 0; padding: .55rem .7rem; font-size: .85rem; white-space: nowrap; }
-  .member .row button.ghost { background: #222; }
+  .member .row button.ghost { background: var(--surface); }
   .member .share {
-    margin-top: .5rem; background: #0d2b16; border: 1px solid #1f5c33; border-radius: 9px;
+    margin-top: .5rem; background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 9px;
     padding: .55rem .7rem; font-size: .88rem; display: flex; gap: .5rem; align-items: center; justify-content: space-between;
   }
   .member .share code { font-family: ui-monospace, monospace; word-break: break-all; }
-  .member .share button { width: auto; margin: 0; padding: .35rem .6rem; font-size: .8rem; background: #1f5c33; }
+  .member .share button { width: auto; margin: 0; padding: .35rem .6rem; font-size: .8rem; background: var(--green); }
+  .member .share button:hover { background: #15803D; }
+  /* ---------- help / resources ---------- */
   .steps { margin: .4rem 0 .2rem; padding-left: 1.15rem; color: var(--muted); line-height: 1.7; }
-  .steps li::marker { color: var(--red); font-weight: 700; }
+  .steps li::marker { color: var(--accent); font-weight: 700; }
   .res { display: grid; gap: .5rem; margin-top: .6rem; }
   .res a {
     display: flex; justify-content: space-between; gap: .6rem; text-decoration: none; color: var(--text);
-    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: .65rem .8rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .65rem .8rem;
+    box-shadow: var(--shadow);
     transition: transform .15s ease, border-color .15s ease;
   }
-  .res a:hover { transform: translateY(-2px); border-color: var(--red); }
-  .res a b { font-weight: 600; font-size: .92rem; font-family: 'Space Grotesk', sans-serif; }
+  .res a:hover { transform: translateY(-2px); border-color: var(--accent-border); }
+  .res a b { font-weight: 600; font-size: .92rem; }
   .res a small { color: var(--muted); font-size: .78rem; display: block; margin-top: .1rem; }
-  .res a span.arrow { color: var(--red); flex: none; }
-  footer { text-align: center; color: #777; font-size: .82rem; margin-top: 1.4rem; }
+  .res a span.arrow { color: var(--accent); flex: none; }
+  footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 1.4rem; }
   @media (max-width: 480px) {
     .status-strip { grid-template-columns: repeat(2, 1fr); }
     .member .row { flex-wrap: wrap; }
@@ -141,17 +140,22 @@
     <h1><span class="outline">ARC</span> <span class="red">Admin</span></h1>
     <p>First-time setup for the club dashboard backend.<br>Pick a login code only you know — never share it in a group chat.<br>This page talks to the live backend at <code>arc-club-opal.vercel.app</code>.</p>
   </header>
+
+  <!-- Live backend status -->
   <div class="status-strip" id="statusStrip" aria-live="polite">
     <div class="stat"><div class="num" id="statBackend">…</div><div class="lbl">Backend</div><div class="sub" id="statBackendSub">checking…</div></div>
     <div class="stat"><div class="num" id="statMembers">…</div><div class="lbl">Members</div><div class="sub">on the roster</div></div>
     <div class="stat"><div class="num" id="statGithub">…</div><div class="lbl">GitHub linked</div><div class="sub">members</div></div>
     <div class="stat"><div class="num" id="statAdmins">…</div><div class="lbl">Admins</div><div class="sub">in the club</div></div>
   </div>
+
+  <!-- Quick links -->
   <nav class="links" aria-label="Quick links">
     <a href="https://chidanand26.github.io/ARC-club/" target="_blank" rel="noopener">↗ Dashboard</a>
     <a href="https://github.com/Chidanand26/ARC-club" target="_blank" rel="noopener">↗ Club repo</a>
     <a href="https://arc-club-opal.vercel.app/api/health" target="_blank" rel="noopener">↗ Backend health</a>
   </nav>
+
   <div class="card" id="step1">
     <p class="eyebrow">Step 1 · Once only</p>
     <h2>Become the first admin</h2>
@@ -165,6 +169,7 @@
     <button id="bootBtn">Create admin</button>
     <div id="msg"></div>
   </div>
+
   <div class="card hidden" id="step2">
     <p class="eyebrow">Step 2 · Log in</p>
     <h2>Log in as admin</h2>
@@ -178,6 +183,7 @@
     <button id="loginBtn">Log in</button>
     <div id="loginMsg"></div>
   </div>
+
   <div class="card hidden" id="step3">
     <p class="eyebrow">Step 3 · Issue codes</p>
     <h2>Give every member a login code</h2>
@@ -185,6 +191,7 @@
     <div id="members">Loading members…</div>
     <button class="ghost" id="logoutBtn">Log out</button>
   </div>
+
   <div class="card" id="helpCard">
     <p class="eyebrow">Admin help</p>
     <h2>How this works</h2>
@@ -206,6 +213,7 @@
       <a href="https://www.digikey.kr/ko/maker/tutorials/2024/intro-to-freecad-part-1-why-choose-freecad" target="_blank" rel="noopener"><span><b>Intro to FreeCAD, Part 1</b><small>Mechanical / CAD · DigiKey</small></span><span class="arrow">↗</span></a>
     </div>
   </div>
+
   <footer><a href="./">← Back to the dashboard</a> · ARC — Automation &amp; Robotics Club, KLE Technological University</footer>
 </div>
 <script>
@@ -213,10 +221,12 @@ const API = 'https://arc-club-opal.vercel.app';
 const $ = (id) => document.getElementById(id);
 let token = localStorage.getItem('arc_admin_token') || null;
 let myName = localStorage.getItem('arc_admin_name') || '';
+
 function show(el, msg, ok) {
   el.textContent = msg;
   el.className = ok ? 'ok' : 'err';
 }
+
 async function post(path, body, auth) {
   const r = await fetch(API + path, {
     method: 'POST',
@@ -226,6 +236,8 @@ async function post(path, body, auth) {
   const data = await r.json().catch(() => ({}));
   return { ok: r.ok, status: r.status, data };
 }
+
+/* ---------- live status strip ---------- */
 async function refreshStatus() {
   const backendEl = $('statBackend'), backendSub = $('statBackendSub');
   const membersEl = $('statMembers'), ghEl = $('statGithub'), adminEl = $('statAdmins');
@@ -252,6 +264,10 @@ async function refreshStatus() {
   }
 }
 refreshStatus();
+
+/* ---------- code generator ---------- */
+// Word-based codes are easier to read out and type than random gibberish:
+// two robot words + two digits, e.g. "duck-volt-73".
 const CODE_WORDS = ['arc', 'bolt', 'duck', 'gear', 'volt', 'rover', 'servo', 'pixel', 'orbit', 'spark', 'laser', 'motor', 'drone', 'zinc', 'flux', 'node', 'quad', 'gyro', 'nano', 'hawk'];
 function randomCode() {
   const pick = () => CODE_WORDS[Math.floor(Math.random() * CODE_WORDS.length)];
@@ -260,10 +276,12 @@ function randomCode() {
   const n = String(Math.floor(10 + Math.random() * 90));
   return a + '-' + b + '-' + n;
 }
+
 async function copyText(text, btn) {
   try {
     await navigator.clipboard.writeText(text);
   } catch (e) {
+    // Fallback for browsers without clipboard permission.
     const ta = document.createElement('textarea');
     ta.value = text; document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); } catch (_) { /* ignore */ }
@@ -275,6 +293,8 @@ async function copyText(text, btn) {
     setTimeout(() => { btn.textContent = old; }, 1500);
   }
 }
+
+/* ---------- step 1: bootstrap ---------- */
 $('bootBtn').addEventListener('click', async (e) => {
   const btn = e.currentTarget;
   const name = $('bootName').value.trim();
@@ -294,6 +314,8 @@ $('bootBtn').addEventListener('click', async (e) => {
     if (res.status === 403) $('step2').classList.remove('hidden');
   }
 });
+
+/* ---------- step 2: login ---------- */
 $('loginBtn').addEventListener('click', async (e) => {
   const btn = e.currentTarget;
   const name = $('loginName').value.trim();
@@ -311,6 +333,7 @@ $('loginBtn').addEventListener('click', async (e) => {
   $('step3').classList.remove('hidden');
   loadMembers();
 });
+
 $('logoutBtn').addEventListener('click', () => {
   token = null;
   localStorage.removeItem('arc_admin_token');
@@ -318,6 +341,8 @@ $('logoutBtn').addEventListener('click', () => {
   $('step1').classList.remove('hidden');
   $('step2').classList.remove('hidden');
 });
+
+/* ---------- step 3: members + codes ---------- */
 async function loadMembers() {
   const box = $('members');
   try {
@@ -388,6 +413,8 @@ async function loadMembers() {
     box.textContent = 'Could not load members — check your connection and try again.';
   }
 }
+
+// If already logged in as admin (token saved), skip to step 3.
 if (token && myName) {
   $('step1').classList.add('hidden');
   $('step2').classList.add('hidden');
