@@ -1,6 +1,6 @@
 # ARC Dashboard
 
-**ARC — Automation & Robotics Club, KLE Technological University, Hubballi.**
+**ARC — Autonomous Robotics Club, KLE Technological University, Hubballi.**
 Built by ARC members, for ARC members.
 
 The club dashboard: 8 core learning paths for every member, a learning path
