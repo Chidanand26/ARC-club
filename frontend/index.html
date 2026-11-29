@@ -18,6 +18,9 @@ header{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:10
 main{position:relative;z-index:2;padding-top:120px}
 .hud{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 8px;font:400 11px var(--mono);letter-spacing:.1em;color:var(--mu)}
 .hud b{color:var(--tx);font:800 16px var(--sans);letter-spacing:.16em}.hud i{color:var(--ac);font-style:normal}
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:30px;height:30px;border-radius:50%;flex:none;display:block}
+  .herologo{width:64px;height:64px;border-radius:50%;margin-bottom:18px;display:block}
 .hud .r{display:flex;align-items:center;gap:14px}
 nav#tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px}
 nav#tabs::-webkit-scrollbar{display:none}
@@ -118,12 +121,12 @@ select.fld option{background:var(--bg);color:var(--tx)}
 </head>
 <body>
 <header>
-<div class="hud"><b>ARC</b><span class="r"><span id="userChip" hidden></span><a class="hbtn" id="adminLink" href="./admin.html" hidden>ADMIN</a><button class="hbtn" id="loginBtn">LOG IN</button><button class="hbtn" id="logoutBtn" hidden>LOG OUT</button>SESSION <i id="clk">00:00:00</i><button id="th" aria-label="Toggle light or dark theme"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button></span></div>
+<div class="hud"><span class="brand"><img class="logo" src="assets/logo.png" alt="ARC logo"><b>ARC</b></span><span class="r"><span id="userChip" hidden></span><a class="hbtn" id="adminLink" href="./admin.html" hidden>ADMIN</a><button class="hbtn" id="loginBtn">LOG IN</button><button class="hbtn" id="logoutBtn" hidden>LOG OUT</button>SESSION <i id="clk">00:00:00</i><button id="th" aria-label="Toggle light or dark theme"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button></span></div>
 <nav id="tabs"></nav>
 </header>
 <div class="toast" id="toast"></div>
 <main>
-<section class="page" id="page-home"><div class="col"><div class="tag">Autonomous Robotics Club</div><h1 id="hx">MISSION CONTROL</h1><p>Your build log, your robot, your streak.</p><div class="hint">BUILT BY ARC MEMBERS · FOR ARC MEMBERS</div><div class="counters"><div><b id="cMembers">—</b><small>MEMBERS</small></div><div><b id="cDomains">—</b><small>DOMAINS</small></div><div><b id="cResources">—</b><small>RESOURCES</small></div><div><b id="cCore">—</b><small>CORE PATHS</small></div></div><div class="qlinks rv"><a class="qlink" href="#today">Today<span>What to do now →</span></a><a class="qlink" href="#core">Core Paths<span>Eight paths, everyone →</span></a><a class="qlink" href="#domains">Domain Paths<span>Pick a domain, go deep →</span></a><a class="qlink" href="#microduck">MicroDuck<span>Our first robot →</span></a><a class="qlink" href="#teams">Teams<span>Seven teams, 18 members →</span></a><a class="qlink" href="#log">Daily Log<span>Commit what you built →</span></a><a class="qlink" href="#plan">Semester Plan<span>Skillmax to Big Humanoid →</span></a></div></div></section>
+<section class="page" id="page-home"><div class="col"><img class="herologo" src="assets/logo.png" alt="ARC logo"><div class="tag">Autonomous Robotics Club</div><h1 id="hx">MISSION CONTROL</h1><p>Your build log, your robot, your streak.</p><div class="hint">BUILT BY ARC MEMBERS · FOR ARC MEMBERS</div><div class="counters"><div><b id="cMembers">—</b><small>MEMBERS</small></div><div><b id="cDomains">—</b><small>DOMAINS</small></div><div><b id="cResources">—</b><small>RESOURCES</small></div><div><b id="cCore">—</b><small>CORE PATHS</small></div></div><div class="qlinks rv"><a class="qlink" href="#today">Today<span>What to do now →</span></a><a class="qlink" href="#core">Core Paths<span>Eight paths, everyone →</span></a><a class="qlink" href="#domains">Domain Paths<span>Pick a domain, go deep →</span></a><a class="qlink" href="#microduck">MicroDuck<span>Our first robot →</span></a><a class="qlink" href="#teams">Teams<span>Seven teams, 18 members →</span></a><a class="qlink" href="#log">Daily Log<span>Commit what you built →</span></a><a class="qlink" href="#plan">Semester Plan<span>Skillmax to Big Humanoid →</span></a></div></div></section>
 <section class="page" id="page-today"><div class="col card rv"><div class="tag">Today</div>
 <div class="ring"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" id="fg" cx="38" cy="38" r="32"/></svg><div><b id="pct">0%</b><small>DAILY PROGRESS</small></div></div>
 <div class="tasks" id="tasks"></div></div></section>
