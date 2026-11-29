@@ -16,6 +16,7 @@
 // Keys (Redis):  arc:users            — JSON blob, array of member records
 //                arc:logs             — JSON blob, array of log records
 //                arc:questions        — JSON blob, array of domain questions
+//                arc:photos           — JSON blob, { memberName: dataUrl } map
 //                arc:session:<token>  — JSON blob, one login session, TTL 7 days
 const fs = require('fs');
 const path = require('path');
@@ -24,6 +25,7 @@ const DATA_DIR = path.join(__dirname, 'data');
 const USERS_KEY = 'arc:users';
 const LOGS_KEY = 'arc:logs';
 const QUESTIONS_KEY = 'arc:questions';
+const PHOTOS_KEY = 'arc:photos';
 const SESSION_PREFIX = 'arc:session:';
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
@@ -142,6 +144,23 @@ async function saveQuestions(questions) {
   writeJson('questions.json', questions);
 }
 
+// ---------- member photos ----------
+async function getPhotos() {
+  const client = getRedis();
+  if (client) {
+    const stored = parseStored(await client.get(PHOTOS_KEY));
+    return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+  }
+  const stored = readJson('photos.json', {});
+  return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+}
+
+async function savePhotos(photos) {
+  const client = getRedis();
+  if (client) { await client.set(PHOTOS_KEY, JSON.stringify(photos)); return; }
+  writeJson('photos.json', photos);
+}
+
 // ---------- sessions ----------
 async function getSession(token) {
   if (!token) return null;
@@ -173,6 +192,8 @@ module.exports = {
   saveLogs,
   getQuestions,
   saveQuestions,
+  getPhotos,
+  savePhotos,
   getSession,
   setSession,
   deleteSession,
