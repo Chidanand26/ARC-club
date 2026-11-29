@@ -202,17 +202,15 @@ if (params.get('github') === 'connected') {
 loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class="error">Failed to load dashboard data: ' + esc(err.message) + '. Serve the frontend folder over HTTP (see data.js) or deploy to GitHub Pages.</p>'; });
 
 // ---------- animation layer (open-source only, graceful degradation) ----------
-// Libraries: GSAP 3.12.5 + ScrollTrigger via jsDelivr CDN — GSAP is 100% free
-// including all plugins since v3.13 (Webflow, Standard License, commercial
-// use included). Everything below checks for gsap first: if the CDN fails,
-// the page stays fully readable and the IntersectionObserver fallback runs.
-// Lottie (MIT) and Three.js (MIT) were evaluated and deliberately NOT used:
-// Lottie needs an authored .json animation file and adds ~77 KB gz for no
-// gain over GSAP/canvas here; Three.js (~150 KB+) is overkill — a 2D canvas
-// particle field gives the same vibe at a fraction of the weight.
-// v3 additions: scroll progress bar, pointer-follow glow, hero parallax,
-// tab-switch pop animation. All of them degrade to nothing when their
-// element or the pointer is unavailable — no content depends on them.
+// Libraries: GSAP 3.12.5 via jsDelivr CDN — GSAP is 100% free including all
+// plugins since v3.13 (Webflow, Standard License, commercial use included).
+// Three.js 0.187.0 (MIT) powers the hero 3D scene — see the module script in
+// index.html. Everything below checks for gsap first: if the CDN fails, the
+// page stays fully readable and the IntersectionObserver fallback runs.
+// The old v3 effects are gone with the dark theme: no particle canvas, no
+// custom cursor, no pointer-follow glow, no hero parallax on removed
+// elements. Counters, ticker, eval bars, scroll reveal, card tilt and the
+// tab-switch pop are all still here and theme-neutral.
 (function () {
   const reduced = (window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false);
   const finePointer = (window.matchMedia ? window.matchMedia('(pointer: fine)').matches : false);
@@ -276,8 +274,7 @@ loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class
       els.forEach((el) => io.observe(el));
     }
     if (window.gsap && !reduced) {
-      gsap.from('.hero-logo-wrap', { scale: .7, opacity: 0, duration: 1, ease: 'back.out(1.6)' });
-      gsap.from('.hero-giant', { opacity: 0, duration: 1.4, ease: 'power2.out' });
+      gsap.from('#hero-3d', { opacity: 0, duration: 1, ease: 'power2.out' });
       gsap.from('.hero-eyebrow', { y: -12, opacity: 0, duration: .6, ease: 'power2.out', delay: .1 });
       gsap.from('.hero-line', { y: 40, opacity: 0, duration: .8, stagger: .12, ease: 'power3.out', delay: .15 });
       gsap.from('.hero-sub, .hero-cta', { y: 20, opacity: 0, duration: .7, stagger: .1, ease: 'power2.out', delay: .4 });
@@ -301,45 +298,7 @@ loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class
     });
   }
 
-  // Custom cursor ring follows the mouse (fine pointers only).
-  function bindCursor() {
-    if (!finePointer || reduced) return;
-    const dot = document.querySelector('.cursor-dot'), ring = document.querySelector('.cursor-ring');
-    if (!dot || !ring) return;
-    let x = -100, y = -100, rx = -100, ry = -100;
-    document.addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; dot.style.left = x + 'px'; dot.style.top = y + 'px'; });
-    (function loop() { rx += (x - rx) * .16; ry += (y - ry) * .16; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(loop); })();
-    document.addEventListener('pointerover', (e) => { if (e.target.closest('a, button, select, input, textarea')) ring.classList.add('hovering'); });
-    document.addEventListener('pointerout', (e) => { if (e.target.closest('a, button, select, input, textarea')) ring.classList.remove('hovering'); });
-  }
-
-  // Lightweight red/white particle field on canvas (no library, ~60 lines).
-  function bindParticles() {
-    const canvas = document.getElementById('particles'); if (!canvas || reduced) return;
-    const ctx = canvas.getContext('2d'); if (!ctx) return; // no 2D canvas (e.g. test DOMs) — skip silently
-    let w, h, pts = [];
-    const N = smallScreen ? 36 : 70;
-    function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
-    resize(); window.addEventListener('resize', resize);
-    for (let i = 0; i < N; i++) pts.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * .0006, vy: (Math.random() - .5) * .0006, r: Math.random() * 1.8 + .6, red: Math.random() < .28 });
-    (function draw() {
-      ctx.clearRect(0, 0, w, h);
-      pts.forEach((p) => {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > 1) p.vx *= -1; if (p.y < 0 || p.y > 1) p.vy *= -1;
-        ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.red ? 'rgba(255,42,35,.75)' : 'rgba(255,255,255,.4)'; ctx.fill();
-      });
-      // connect near neighbours with faint red lines
-      for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
-        const dx = (pts[i].x - pts[j].x) * w, dy = (pts[i].y - pts[j].y) * h, d = Math.hypot(dx, dy);
-        if (d < 110) { ctx.beginPath(); ctx.moveTo(pts[i].x * w, pts[i].y * h); ctx.lineTo(pts[j].x * w, pts[j].y * h); ctx.strokeStyle = 'rgba(225,6,0,' + (0.14 * (1 - d / 110)).toFixed(3) + ')'; ctx.stroke(); }
-      }
-      requestAnimationFrame(draw);
-    })();
-  }
-
-  // Scroll progress bar — thin red gradient at the very top of the page.
+  // Scroll progress bar — thin indigo bar at the very top of the page.
   function bindScrollProgress() {
     const bar = document.getElementById('scrollbar'); if (!bar) return;
     const onScroll = () => {
@@ -347,31 +306,6 @@ loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class
       bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
     };
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
-  }
-
-  // Pointer-follow glow + hero parallax (fine pointers, no reduced motion).
-  // Applied to wrappers, never to the elements GSAP animates, so the two
-  // never fight. The glow div is display:none on touch (see styles.css).
-  function bindHeroParallax() {
-    if (!finePointer || reduced) return;
-    const glow = document.getElementById('glow');
-    const wrap = document.querySelector('.hero-logo-wrap');
-    const giant = document.querySelector('.hero-giant');
-    let gx = -260, gy = -260, tx = -260, ty = -260;
-    document.addEventListener('pointermove', (e) => { tx = e.clientX - 260; ty = e.clientY - 260; });
-    (function loop() {
-      gx += (tx - gx) * .08; gy += (ty - gy) * .08;
-      if (glow) { glow.style.left = gx + 'px'; glow.style.top = gy + 'px'; }
-      requestAnimationFrame(loop);
-    })();
-    const hero = document.querySelector('.hero'); if (!hero || !wrap) return;
-    hero.addEventListener('pointermove', (e) => {
-      const r = hero.getBoundingClientRect();
-      const dx = (e.clientX - r.left) / r.width - .5, dy = (e.clientY - r.top) / r.height - .5;
-      wrap.style.transform = 'translate(' + (dx * 14).toFixed(1) + 'px,' + (dy * 10).toFixed(1) + 'px)';
-      if (giant) giant.style.marginLeft = (dx * -18).toFixed(1) + 'px';
-    });
-    hero.addEventListener('pointerleave', () => { wrap.style.transform = ''; if (giant) giant.style.marginLeft = ''; });
   }
 
   // Tab-switch pop: re-animate the newly shown tab's cards on every switch
@@ -391,5 +325,5 @@ loadData().catch((err) => { document.querySelector('main').innerHTML = '<p class
   // Re-run reveal/bars/ticker after data renders (renderAll is async).
   const dataReady = setInterval(() => { if (window.DATA || DATA) { clearInterval(dataReady); buildTicker(); renderEvalBars(); revealAll(); } }, 120);
   setTimeout(() => clearInterval(dataReady), 8000);
-  bindTilt(); bindCursor(); bindParticles(); bindScrollProgress(); bindHeroParallax(); bindTabPop();
+  bindTilt(); bindScrollProgress(); bindTabPop();
 })();
