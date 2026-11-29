@@ -1,292 +1,357 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ARC Dashboard — Automation &amp; Robotics Club, KLE Technological University</title>
-<meta name="description" content="ARC — Automation & Robotics Club, KLE Technological University, Hubballi. Core learning paths, domain paths, MicroDuck first project, teams, daily logs. Built by ARC members, for ARC members.">
-<meta name="theme-color" content="#FAFAF9">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARC · Mission Control</title>
+<meta name="description" content="ARC Mission Control — Automation & Robotics Club, KLE Technological University, Hubballi. Core paths, domain paths, the MicroDuck biped build and daily logs. Built by ARC members. For ARC members.">
 <link rel="icon" href="assets/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/" } }
-</script>
-<link rel="stylesheet" href="styles.css">
+<script>try{if(JSON.parse(localStorage.getItem("theme"))==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#08090a;--pn:rgba(14,15,17,.72);--ln:#2a2c30;--tx:#ece9e2;--mu:#8d8a84;--glow:#20130a;--vig:rgba(8,9,10,.85);--h0:#1a1c1f;--h1:#4a2414;--h2:#a63d14;--sh:0 18px 50px -24px rgba(0,0,0,.7);--shn:0 12px 36px -12px rgba(0,0,0,.6);--ac:#ff5a1f;--sans:'Archivo',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 15px/1.5 var(--sans);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 70% 40%,transparent 30%,var(--vig))}
+main,.hud{position:relative;z-index:2}
+.hud{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-between;padding:16px 20px;font:400 11px var(--mono);letter-spacing:.1em;color:var(--mu);pointer-events:none;z-index:5}
+.hud b{color:var(--tx);font:800 16px var(--sans);letter-spacing:.16em}.hud i{color:var(--ac);font-style:normal}
+.prog{position:fixed;left:0;top:0;height:2px;width:100%;background:var(--ac);transform:scaleX(0);transform-origin:left;z-index:6}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:90px 20px;max-width:1100px;margin:0 auto}
+.col{max-width:480px}
+.tag{font:400 11px var(--mono);letter-spacing:.18em;color:var(--ac);text-transform:uppercase;margin-bottom:14px}
+h1{font:800 clamp(44px,9vw,104px)/.9 var(--sans);letter-spacing:-.04em;margin:0 0 20px;font-variant-numeric:tabular-nums}
+h2{font:800 clamp(28px,4.4vw,46px)/1 var(--sans);letter-spacing:-.03em;margin:0 0 20px}
+p{color:var(--mu);margin:0 0 16px}
+.card{background:var(--pn);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--ln);padding:22px;position:relative}
+.card{box-shadow:var(--sh)}
+.card::before,.card::after{content:"";position:absolute;width:10px;height:10px;border:0 solid var(--ac)}
+.card::before{top:-1px;left:-1px;border-width:2px 0 0 2px}.card::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.tasks label{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln);cursor:pointer;transition:color .3s}
+.tasks label:last-child{border:0}
+.tasks input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:1px solid var(--mu);margin:0;display:grid;place-items:center;transition:.25s;flex:none}
+.tasks input:checked{background:var(--ac);border-color:var(--ac)}.tasks input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.tasks input:checked+span{color:var(--mu);text-decoration:line-through}
+.ring{display:flex;align-items:center;gap:18px;margin-bottom:8px}
+.ring svg{width:76px;height:76px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}.ring .bg{stroke:var(--ln)}.ring .fg{stroke:var(--ac);stroke-dasharray:201;stroke-dashoffset:201;transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)}
+.ring b{font:500 34px var(--mono)}.ring small{display:block;font:400 11px var(--mono);color:var(--mu);letter-spacing:.1em}
+.weeks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:18px 0 6px}
+.weeks i{height:34px;border:1px solid var(--ln);display:grid;place-items:center;font:400 10px var(--mono);color:var(--mu);font-style:normal}
+.weeks i.on{background:var(--ac);border-color:var(--ac);color:#17181b;font-weight:500}
+.hint{font:400 11px var(--mono);color:var(--mu);letter-spacing:.08em}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px;margin:6px 0 18px}
+.heat i{aspect-ratio:1;background:var(--h0);transition:background .4s,transform .3s}
+.heat i[data-l="1"]{background:var(--h1)}.heat i[data-l="2"]{background:var(--h2)}.heat i[data-l="3"]{background:var(--ac)}
+.heat i.today{outline:1px solid var(--tx);outline-offset:1px}
+textarea{width:100%;min-height:76px;background:transparent;border:1px solid var(--ln);color:var(--tx);font:400 14px var(--sans);padding:12px;resize:none;outline:0;transition:border-color .2s}
+textarea:focus{border-color:var(--ac)}
+.btn{all:unset;box-shadow:0 8px 22px -8px rgba(255,90,31,.7);cursor:pointer;display:inline-block;margin-top:12px;padding:13px 22px;background:var(--ac);color:#17181b;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;transition:transform .2s}
+.btn:active{transform:scale(.97)}.btn:hover{transform:translateX(4px)}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.streak{font:500 40px var(--mono)}
+.ph{border-left:1px solid var(--ac);padding:0 0 22px 20px;position:relative}
+.ph::before{content:"";position:absolute;left:-4px;top:4px;width:7px;height:7px;background:var(--ac)}
+.ph:last-child{padding-bottom:0}.ph small{font:400 11px var(--mono);color:var(--mu)}.ph h3{margin:2px 0;font:600 19px var(--sans)}.ph p{margin:0;font-size:13px}.ph.cur h3{color:var(--ac)}
+.rv{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+nav{box-shadow:var(--shn);position:fixed;z-index:6;display:flex;gap:6px;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--pn);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--ln);padding:5px}
+nav a{font:400 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mu);padding:10px 14px;text-decoration:none;transition:.25s}
+nav a.on{background:var(--ac);color:#17181b}
+.toast{box-shadow:0 10px 30px -10px rgba(255,90,31,.6);position:fixed;left:50%;top:70px;transform:translate(-50%,-20px);opacity:0;background:var(--ac);color:#17181b;font:500 12px var(--mono);padding:10px 16px;z-index:9;transition:.4s;letter-spacing:.06em}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){section{padding:80px 16px 100px;justify-content:flex-end}.col{max-width:none}nav a{padding:10px 11px;font-size:10px}.hud{padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
+body{background:radial-gradient(900px 640px at 72% 46%,var(--glow),var(--bg) 74%) fixed}
+.lbl{position:fixed;left:0;top:0;z-index:3;font:400 10px var(--mono);color:var(--tx);pointer-events:none;white-space:nowrap;padding-left:20px;letter-spacing:.08em;opacity:0;transition:opacity .5s}
+.lbl::before{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-5px;border:1px solid var(--ac);border-radius:50%;background:rgba(255,90,31,.25)}
+.lbl::after{content:"";position:absolute;left:9px;top:50%;width:10px;height:1px;background:var(--ac)}
+.lbl b{color:var(--ac);font-weight:500;display:block}
+.src{position:fixed;left:20px;bottom:24px;z-index:4;font:400 10px var(--mono);color:var(--mu);letter-spacing:.1em}
+@media(max-width:760px){.lbl.x,.src{display:none}}
+.hud .r{display:flex;align-items:center;gap:14px}
+#th{all:unset;cursor:pointer;pointer-events:auto;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--ln);background:var(--pn);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--tx);transition:border-color .2s}
+#th:hover{border-color:var(--ac)}#th svg{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+:root[data-theme="light"] #th svg{transform:rotate(180deg)}
+:root[data-theme="light"]{--bg:#ebe7de;--pn:rgba(252,250,246,.74);--ln:#d6d1c6;--tx:#17181b;--mu:#6e6b64;--glow:#fdfbf7;--vig:rgba(222,217,206,.85);--h0:#dfdacf;--h1:#ffcfb4;--h2:#ff8f60;--sh:0 18px 50px -20px rgba(60,40,20,.35),0 1px 0 #fff inset;--shn:0 12px 36px -12px rgba(60,40,20,.35);color-scheme:light}
+
+.col.wide{max-width:760px}
+.sub{font:600 16px var(--sans);margin:24px 0 8px}
+.res{padding:16px 0;border-bottom:1px solid var(--ln)}
+.res:last-child{border-bottom:0}
+.bdg{font:500 10px var(--mono);letter-spacing:.08em;color:var(--ac);border:1px solid var(--ac);padding:2px 6px;text-transform:uppercase;white-space:nowrap}
+.vid{display:block;padding:9px 0;border-bottom:1px solid var(--ln);font-size:13px;color:var(--tx);text-decoration:none}
+.vid:last-child{border-bottom:0}
+.vid small{display:block;color:var(--mu);font:400 11px var(--mono);margin-top:2px}
+.dsw{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.dsw button{all:unset;cursor:pointer;padding:9px 12px;border:1px solid var(--ln);font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.dsw button.on{background:var(--ac);border-color:var(--ac);color:#17181b}
+.mem{list-style:none;margin:0;padding:0}
+.mem li{padding:10px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.mem li:last-child{border-bottom:0}
+.chk{list-style:none;margin:0;padding:0}
+.chk li{padding:10px 0 10px 24px;border-bottom:1px solid var(--ln);position:relative;font-size:14px}
+.chk li::before{content:"";position:absolute;left:2px;top:17px;width:9px;height:9px;border:1px solid var(--ac)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl td,.tbl th{border-bottom:1px solid var(--ln);padding:8px 4px;text-align:left;vertical-align:top}
+.tbl th{font:500 11px var(--mono);letter-spacing:.1em;color:var(--mu);text-transform:uppercase}
+.pre{white-space:pre-wrap;font:400 12px var(--mono);color:var(--mu);border:1px solid var(--ln);padding:12px;overflow-x:auto;margin:0 0 16px}
+.fld{width:100%;background:transparent;border:1px solid var(--ln);color:var(--tx);font:400 14px var(--sans);padding:12px;margin-top:10px;outline:0}
+.fld:focus{border-color:var(--ac)}
+select.fld option{background:var(--bg);color:var(--tx)}
+.err{color:#ff7a3c;font:400 12px var(--mono);margin-top:10px}
+.hbtn{all:unset;cursor:pointer;pointer-events:auto;border:1px solid var(--ln);padding:8px 12px;color:var(--tx);background:var(--pn);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.hbtn:hover{border-color:var(--ac)}
+#userChip{color:var(--tx)}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:20;display:grid;place-items:center;padding:20px}
+.ovl[hidden]{display:none}
+.modal{max-width:420px;width:100%}
+.foot{position:relative;z-index:2;padding:30px 20px 130px;text-align:center;font:400 11px var(--mono);letter-spacing:.1em;color:var(--mu);line-height:1.9}
+.foot a{color:var(--ac)}
+nav{max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none}
+</style>
 </head>
 <body>
-<div id="scrollbar" aria-hidden="true"></div>
-
-<div class="backend-note" role="note">
-  <span class="pulse-dot"></span>
-  <span><strong>Backend live</strong> — log in with your club code or GitHub, and daily logs sync to the club server and your personal repo.</span>
-</div>
-
-<header class="topbar">
-  <div class="brand">
-    <img class="logo-img" src="assets/logo.png" alt="ARC — Automation &amp; Robotics Club logo" width="52" height="52">
-    <div>
-      <h1>ARC <span class="red">Dashboard</span></h1>
-      <p>Automation &amp; Robotics Club · KLE Technological University, Hubballi</p>
-    </div>
-  </div>
-  <div class="top-actions">
-    <a class="btn ghost" href="https://github.com/Chidanand26/ARC-club" target="_blank" rel="noopener">Club GitHub repo</a>
-    <span id="userChip" class="chip hidden"></span>
-    <button id="loginBtn" class="btn primary">Log in</button>
-    <button id="logoutBtn" class="btn ghost hidden">Log out</button>
-  </div>
-</header>
-
-<!-- Login screen / modal -->
-<div id="loginOverlay" class="overlay hidden" role="dialog" aria-label="Log in">
-  <div class="modal">
-    <img class="logo-img modal-logo" src="assets/logo.png" alt="ARC logo" width="72" height="72">
-    <h2>Log in to <span class="red">ARC</span></h2>
-    <p class="muted">Club-issued logins only — no public sign-up. Your code is set by a Mentor or the Captain (Admin). If GitHub login is configured on this deployment, you can also sign in with GitHub.</p>
-    <p class="backend-note inline"><span class="pulse-dot"></span><span><strong>Backend live</strong> — log in with your club code or GitHub for real multi-device login and GitHub log-sync.</span></p>
-    <label>Your name
-      <select id="loginName"></select>
-    </label>
-    <label>Club-issued login code
-      <input id="loginCode" type="password" placeholder="Enter the code your admin gave you" autocomplete="current-password">
-    </label>
-    <p id="loginError" class="error hidden"></p>
-    <div class="row">
-      <button id="doLogin" class="btn primary">Log in with club code</button>
-      <button id="githubLogin" class="btn dark">Sign in with GitHub</button>
-    </div>
-    <p class="muted small">First run: the first Mentor/Captain to log in sets their own admin code in the Admin tab. No passwords are invented for members — an admin sets each member's code.</p>
-    <button id="closeLogin" class="btn ghost">Continue without logging in (browse only)</button>
-  </div>
-</div>
-
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-inner">
-    <p class="hero-eyebrow"><span class="live-dot"></span> PHASE 0 · SKILLMAX · NOW — DEC 2026</p>
-    <div id="hero-3d" style="width:100%;height:380px;position:relative;overflow:hidden;" aria-hidden="true"></div>
-    <h2 class="hero-title"><span class="hero-line">BUILD ROBOTS.</span><span class="hero-line">LEARN IN PUBLIC.</span><span class="hero-line accent">SHIP MICRODUCK.</span></h2>
-    <p class="hero-sub">ARC — Automation &amp; Robotics Club, KLE Technological University. Eight core paths for every member, seven domain paths, one simulation-first bipedal robot — built by the whole club, in public, on GitHub.</p>
-    <div class="hero-cta">
-      <button class="btn primary big" data-goto-tab="microduck">Meet MicroDuck →</button>
-      <button class="btn ghost big" data-goto-tab="domains">Start a domain path</button>
-      <button class="btn ghost big" data-goto-tab="logs">Log today</button>
-    </div>
-    <div class="counters">
-      <div class="counter"><span class="count" data-count="18">0</span><span class="count-label">members</span></div>
-      <div class="counter"><span class="count" data-count="7">0</span><span class="count-label">domains</span></div>
-      <div class="counter"><span class="count" data-count="69">0</span><span class="count-label">learning resources</span></div>
-      <div class="counter"><span class="count" data-count="8">0</span><span class="count-label">core paths</span></div>
-    </div>
-    <p class="scroll-cue" aria-hidden="true">Scroll<span></span></p>
-  </div>
-  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
-</section>
-
-<nav class="tabs" id="tabs" aria-label="Dashboard sections">
-  <button data-tab="today" class="active">Today</button>
-  <button data-tab="core">Core Paths</button>
-  <button data-tab="domains">Domain Paths</button>
-  <button data-tab="microduck">MicroDuck</button>
-  <button data-tab="teams">Teams</button>
-  <button data-tab="logs">Daily Logs</button>
-  <button data-tab="plan">Semester Plan</button>
-  <button data-tab="admin" id="adminTab" class="hidden">Admin</button>
-</nav>
-
+<canvas id="gl"></canvas><div class="prog" id="prog"></div>
+<div class="hud"><b>ARC</b><span class="r"><span id="userChip" hidden></span><a class="hbtn" id="adminLink" href="./admin.html" hidden>ADMIN</a><button class="hbtn" id="loginBtn">LOG IN</button><button class="hbtn" id="logoutBtn" hidden>LOG OUT</button>SESSION <i id="clk">00:00:00</i><button id="th" aria-label="Toggle light or dark theme"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button></span></div>
+<div class="toast" id="toast"></div>
 <main>
-  <section id="tab-today" class="tab active">
-    <span class="sec-eyebrow">01 — Start here</span>
-    <h2>Today</h2>
-    <p id="todayIntro" class="muted"></p>
-    <div class="cards" id="todayCards"></div>
-    <h3>Your next step</h3>
-    <div id="todayNext" class="callout"></div>
-  </section>
-
-  <section id="tab-core" class="tab">
-    <span class="sec-eyebrow">02 — For every member</span>
-    <h2>Core Learning Paths — for every member</h2>
-    <p class="muted">The 8 levels everyone should know, in order. These are core paths, not domains — domains are the interest tracks you choose on top of these.</p>
-    <div class="cards" id="coreCards"></div>
-  </section>
-
-  <section id="tab-domains" class="tab">
-    <span class="sec-eyebrow">03 — Pick your track</span>
-    <h2>Domain Learning Paths</h2>
-    <p class="muted">One path per domain, beginner → advanced, free first. Each resource was checked live on 28 Nov 2026. Pick your domain, start at its ★ Start Here, and work down the list toward MicroDuck.</p>
-    <div id="domainPicker" class="picker"></div>
-    <div id="domainDetail"></div>
-  </section>
-
-  <section id="tab-microduck" class="tab">
-    <span class="sec-eyebrow">04 — Our first project</span>
-    <h2>MicroDuck — our first project</h2>
-    <div id="microduckIntro"></div>
-    <div id="evalBars" class="eval-bars" aria-label="Evaluation breakdown"></div>
-    <h3>What the robot will do</h3>
-    <ul id="capabilities" class="checklist"></ul>
-    <h3>8-week roadmap</h3>
-    <ol id="roadmap" class="roadmap"></ol>
-    <h3>Tech stack</h3>
-    <table id="techStack" class="table"></table>
-    <h3>Hardware purchase checklist</h3>
-    <p class="muted">All 10 must pass before any hardware is bought.</p>
-    <ul id="hardwareChecklist" class="checklist"></ul>
-    <h3>Evaluation — 100 points</h3>
-    <table id="evaluation" class="table"></table>
-    <h3>Common rules</h3>
-    <ul id="rules"></ul>
-    <h3>Repo structure</h3>
-    <pre id="repoStructure"></pre>
-  </section>
-
-  <section id="tab-teams" class="tab">
-    <span class="sec-eyebrow">05 — The crew</span>
-    <h2>Domain teams — 18 members</h2>
-    <p class="muted">Names are alphabetical within each team. Your GitHub username is not listed here until you give it — connect GitHub from your profile so your logs can also go to your personal repo.</p>
-    <div id="teamsList"></div>
-  </section>
-
-  <section id="tab-logs" class="tab">
-    <span class="sec-eyebrow">06 — In public</span>
-    <h2>Daily Logs</h2>
-    <p class="muted">Log daily what you learned, implemented, problems faced, and what you plan next. Logs are stored in this browser on the static site — and, once the backend is deployed and you connect GitHub, also as a Markdown file in your personal repo, so your GitHub profile builds up with your real work.</p>
-    <p class="backend-note inline"><span class="pulse-dot"></span><span><strong>Backend live</strong> — logs save to the club server, and sync to your personal repo once you connect GitHub.</span></p>
-    <div id="logFormWrap">
-      <form id="logForm">
-        <label>Date <input type="date" id="logDate" required></label>
-        <label>Member
-          <select id="logMember" required></select>
-        </label>
-        <label>What I learned <textarea id="logLearned" required rows="2"></textarea></label>
-        <label>What I implemented <textarea id="logImplemented" required rows="2"></textarea></label>
-        <label>What problems I faced <textarea id="logProblems" rows="2"></textarea></label>
-        <label>What I plan to complete next <textarea id="logNext" rows="2"></textarea></label>
-        <button type="submit" class="btn primary">Save log</button>
-        <span id="logStatus" class="muted"></span>
-      </form>
-      <div class="row">
-        <button id="connectGithub" class="btn dark">Connect GitHub (sync logs to my personal repo)</button>
-        <span id="githubStatus" class="muted"></span>
-      </div>
-    </div>
-    <div class="row filters">
-      <select id="logFilterMember"><option value="">All members</option></select>
-      <select id="logFilterDomain"><option value="">All domains</option></select>
-      <input id="logSearch" type="search" placeholder="Search logs…">
-    </div>
-    <div id="logsList"></div>
-  </section>
-
-  <section id="tab-plan" class="tab">
-    <span class="sec-eyebrow">07 — The road ahead</span>
-    <h2>Semester plan</h2>
-    <div class="cards" id="planCards"></div>
-    <p class="muted">Budget for ARC-YARD is an estimate only (₹80,000–₹1,20,000, phased) — not a verified quote. Verify prices before stating anything firm. First competition target: DD Robocon 2027 — pre-registration 31 Dec 2026.</p>
-  </section>
-
-  <section id="tab-admin" class="tab">
-    <span class="sec-eyebrow">08 — Mentor + Captain only</span>
-    <h2>Admin — Mentor + Captain only</h2>
-    <p class="muted">Set each member's club-issued login code, assign Member / Lead / Admin roles, add or remove members, and set goals. Codes are stored hashed on the server when the backend is running; in the GitHub Pages (frontend-only) mode they are stored in this browser only — run the backend for real multi-device login.</p>
-    <div id="adminPanel"></div>
-  </section>
+<section id="s0"><div class="col"><div class="tag">Automation &amp; Robotics Club</div><h1 id="hx">MISSION CONTROL</h1><p>Your build log, your robot, your streak.</p><div class="hint">↓ SCROLL · DRAG TO ORBIT</div><div class="hint" style="margin-top:8px">BUILT BY ARC MEMBERS · FOR ARC MEMBERS</div></div></section>
+<section id="s1"><div class="col card rv"><div class="tag">Today</div>
+<div class="ring"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" id="fg" cx="38" cy="38" r="32"/></svg><div><b id="pct">0%</b><small>DAILY PROGRESS</small></div></div>
+<div class="tasks" id="tasks"></div></div></section>
+<section id="s5"><div class="col wide card rv"><div class="tag">Core paths</div><h2>Eight paths. Everyone.</h2><p>The eight core learning paths every ARC member works through.</p><div id="coreList"><p class="hint">Loading core paths…</p></div></div></section>
+<section id="s6"><div class="col wide card rv"><div class="tag">Domain paths</div><h2>Pick a domain. Go deep.</h2><p>Seven interest tracks — choose one and go deep.</p><div class="dsw" id="domSw"></div><div id="domDetail"><p class="hint">Loading domain paths…</p></div></div></section>
+<section id="s2"><div class="col card rv"><div class="tag">MicroDuck · 8-week roadmap</div><h2>Every joint, exploded.</h2>
+<div class="weeks" id="wk"></div><div class="hint">SCROLL TO EXPLODE THE ROBOT</div></div></section>
+<section id="s7"><div class="col wide card rv"><div class="tag">MicroDuck · The build</div><h2>Simulation-first biped.</h2><div id="duckDetail"><p class="hint">Loading MicroDuck…</p></div></div></section>
+<section id="s8"><div class="col wide card rv"><div class="tag">Teams</div><h2>Seven domain teams.</h2><p>Every member and their task.</p><div id="teamsList"><p class="hint">Loading teams…</p></div></div></section>
+<section id="s3"><div class="col card rv"><div class="tag">Daily log</div>
+<div class="row"><div class="streak" id="st">0</div><div class="hint">DAY STREAK</div></div>
+<div class="heat" id="heat"></div><textarea id="note" placeholder="What did you build today?"></textarea><button class="btn" id="commit">Commit log</button><button class="btn" id="ghBtn" style="background:transparent;border:1px solid var(--ln);color:var(--tx);box-shadow:none">Connect GitHub</button><div class="hint" id="ghStatus" style="margin-top:10px"></div></div></section>
+<section id="s4"><div class="col card rv"><div class="tag">Semester plan</div><div id="planList"><p class="hint">Loading plan…</p></div></div></section>
 </main>
+<div class="foot" id="foot"></div>
+<div class="lbl" id="l0"></div><div class="lbl" id="l1"></div><div class="lbl x" id="l2"></div><div class="lbl x" id="l3"></div><div class="src">MODEL · MJCF-DRIVEN · BIPEDAL MICRODUCK</div>
+<div class="ovl" id="loginOvl" hidden><div class="card modal"><div class="tag">Log in to ARC</div><h2 style="font-size:26px;margin-bottom:8px">Club code</h2><p>Choose your name, enter the code your admin gave you.</p><select class="fld" id="loginName"></select><input class="fld" id="loginCode" type="password" placeholder="Club code" autocomplete="off"><div class="err" id="loginError" hidden></div><button class="btn" id="doLogin">Log in</button><button class="btn" id="closeLogin" style="background:transparent;border:1px solid var(--ln);color:var(--tx);box-shadow:none">Cancel</button></div></div>
+<nav id="nav"></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.3/dist/lenis.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ARC data + auth (backend: https://arc-club-opal.vercel.app) */
+const API='https://arc-club-opal.vercel.app';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DATA=null,session=null;
+try{session=JSON.parse(localStorage.getItem('arc_session')||'null')}catch(e){session=null}
+async function loadData(){
+  try{
+    const r=await fetch('data.json');if(!r.ok)throw new Error('data.json '+r.status);
+    DATA=await r.json();
+    renderCore();renderDomains();renderDuck();renderTeams();renderPlan();renderFoot();fillLoginNames();
+  }catch(e){toast('COULD NOT LOAD CLUB DATA');console.error(e)}
+}
+function renderCore(){
+  $('#coreList').innerHTML=DATA.coreLevels.map(l=>`<div class="res"><div class="tag" style="margin-bottom:6px">${esc(l.level)} · ${esc(l.title)}</div><h3 style="margin:0 0 6px"><a href="${esc(l.url)}" target="_blank" rel="noopener" style="color:var(--tx)">${esc(l.name)}</a></h3><p>${esc(l.note)}</p>${(l.videos||[]).map(v=>`<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}<small>${esc(v.provider)}${v.duration?' · '+esc(v.duration):''}</small></a>`).join('')}</div>`).join('');
+}
+const DOM_SHORT={mechanical:'Mechanical',electronics:'Electronics',control:'Control',perception:'Perception','ai-ml':'AI & ML','ros-sim':'ROS / Sim',navigation:'Navigation'};
+let activeDom='mechanical';
+function renderDomains(){
+  const d=DATA.domainPaths.find(x=>x.slug===activeDom)||DATA.domainPaths[0];activeDom=d.slug;
+  $('#domSw').innerHTML=DATA.domainPaths.map(p=>`<button data-slug="${p.slug}" class="${p.slug===d.slug?'on':''}">${esc(DOM_SHORT[p.slug]||p.domain)}</button>`).join('');
+  $('#domDetail').innerHTML=`<h3 style="margin:16px 0 6px">${esc(d.domain)}</h3><p><span class="bdg">★ Start here · ${esc(d.startHere)}</span></p>${d.note?`<p>${esc(d.note)}</p>`:''}`+d.resources.map(r=>`<div class="res"><h4 style="margin:0 0 4px"><a href="${esc(r.url)}" target="_blank" rel="noopener" style="color:var(--tx)">${r.kind==='video'?'▶ ':''}${esc(r.title)}</a>${r.kind==='video'?' <span class="bdg">Video</span>':''}${r.startHere?' <span class="bdg">★ Start here</span>':''}</h4><p style="font-size:12px;color:var(--mu);margin:0 0 6px">${esc(r.provider)} · ${esc(r.level)} · ${esc(r.cost)}${r.duration?' · '+esc(r.duration):''}</p><p style="font-size:13px">${esc(r.why)}</p></div>`).join('');
+}
+$('#domSw').addEventListener('click',e=>{const b=e.target.closest('button[data-slug]');if(!b)return;activeDom=b.dataset.slug;renderDomains()});
+function renderDuck(){
+  const m=DATA.microduck,total=m.evaluation.reduce((a,e)=>a+e.marks,0);
+  $('#duckDetail').innerHTML=`<p><strong>${esc(m.subtitle)}</strong></p><p>${esc(m.objective)}</p>`
+  +`<div class="sub">Capabilities</div><ul class="mem">`+m.capabilities.map(c=>`<li><b>${esc(c.name)}</b> — ${esc(c.priority)}</li>`).join('')+`</ul>`
+  +`<div class="sub">8-week roadmap</div><ul class="mem">`+m.roadmap.map(r=>`<li><b>${esc(r.week)} — ${esc(r.title)}</b><br>${esc(r.detail)}<br><span style="color:var(--ac);font:400 11px var(--mono)">${esc(r.milestone)}</span></li>`).join('')+`</ul>`
+  +`<div class="sub">Tech stack</div><table class="tbl"><tr><th>Domain</th><th>Tools</th></tr>`+m.techStack.map(t=>`<tr><td>${esc(t.domain)}</td><td>${esc(t.tools)}</td></tr>`).join('')+`</table>`
+  +`<div class="sub">Hardware purchase checklist — all 10 must pass</div><ul class="chk">`+m.hardwareChecklist.map(c=>`<li>${esc(c.requirement)} <span style="color:var(--mu);font:400 11px var(--mono)">· ${esc(c.responsible)}</span></li>`).join('')+`</ul>`
+  +`<div class="sub">Evaluation — ${total} points</div><table class="tbl"><tr><th>Criterion</th><th>Marks</th></tr>`+m.evaluation.map(e=>`<tr><td>${esc(e.criterion)}</td><td>${e.marks}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>${total}</b></td></tr></table>`
+  +`<div class="sub">Rules</div><ul class="mem">`+m.rules.map(r=>`<li>${esc(r)}</li>`).join('')+`</ul>`
+  +`<div class="sub">Philosophy</div><ul class="mem">`+m.philosophy.map(p=>`<li>${esc(p)}</li>`).join('')+`</ul>`
+  +`<div class="sub">Repo structure</div><pre class="pre">${esc(m.repoStructure)}</pre><p>${esc(m.integrationNote)}</p>`;
+}
+function renderTeams(){
+  $('#teamsList').innerHTML=DATA.teams.map(t=>`<div class="res"><h3 style="margin:0 0 4px">${esc(t.domain)}</h3><p style="font-size:12px;color:var(--mu);margin:0 0 8px">FINAL OUTPUT · ${esc(t.finalOutput)}</p><ul class="mem">`+t.members.map(m=>`<li><b>${esc(m.name)}</b> — ${esc(m.task)}<br><span style="color:var(--mu);font-size:12px">Learns: ${esc(m.learn)}</span></li>`).join('')+`</ul><p style="font-size:12px;color:var(--mu)">Deliverables: ${t.deliverables.map(esc).join(' · ')}</p></div>`).join('');
+}
+function renderPlan(){
+  $('#planList').innerHTML=DATA.semesterPlan.map((p,i)=>`<div class="ph${i===0?' cur':''}"><small>${esc(p.dates.toUpperCase())}</small><h3>${esc(p.title)}</h3><p>${esc(p.goal)}</p><p style="font-size:12px;color:var(--mu)">${esc(p.gate)}</p></div>`).join('');
+}
+function renderFoot(){
+  $('#foot').innerHTML=`${esc(DATA.club.tagline)}<br><a href="${esc(DATA.club.repo)}" target="_blank" rel="noopener">${esc(DATA.club.repo.replace('https://',''))}</a> · ${esc(DATA.club.institution)}`;
+}
+function fillLoginNames(){
+  const names=[];DATA.teams.forEach(t=>t.members.forEach(m=>names.push(m.name)));names.sort();
+  $('#loginName').innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+}
+/* auth */
+function updateAuthUI(){
+  const chip=$('#userChip'),lb=$('#loginBtn'),lo=$('#logoutBtn'),al=$('#adminLink');
+  if(session){chip.hidden=false;chip.textContent=session.name+' · '+session.role+(session.githubConnected?' · GH':'');lb.hidden=true;lo.hidden=false;al.hidden=session.role!=='Admin';}
+  else{chip.hidden=true;lb.hidden=false;lo.hidden=true;al.hidden=true;}
+}
+function openLogin(){$('#loginError').hidden=true;$('#loginOvl').hidden=false}
+function closeLogin(){$('#loginOvl').hidden=true}
+$('#loginBtn').onclick=openLogin;
+$('#closeLogin').onclick=closeLogin;
+$('#loginOvl').onclick=e=>{if(e.target.id==='loginOvl')closeLogin()};
+$('#logoutBtn').onclick=async()=>{if(session&&session.token&&session.token!=='local'){try{await fetch(API+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+session.token}})}catch(e){}}session=null;localStorage.removeItem('arc_session');updateAuthUI();toast('LOGGED OUT')};
+$('#doLogin').onclick=async()=>{
+  const name=$('#loginName').value,code=$('#loginCode').value,err=$('#loginError');
+  if(!code){err.textContent='Enter your club code.';err.hidden=false;return}
+  try{
+    const r=await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,code})});
+    if(r.ok){session=await r.json();localStorage.setItem('arc_session',JSON.stringify(session));closeLogin();updateAuthUI();toast('LOGGED IN · '+session.name.toUpperCase());
+      const pending=localStorage.getItem('arc_gh_token');
+      if(pending){const ok=await claimGithub(pending);$('#ghStatus').textContent=ok?'GitHub connected — future logs also sync to your personal repo.':'GitHub sign-in worked, but linking failed — try Connect GitHub again.';}
+      refreshLogDates();return}
+    const d=await r.json().catch(()=>({}));err.textContent=d.error||'Login failed.';err.hidden=false;
+  }catch(e){err.textContent='Could not reach the backend — check your connection and try again.';err.hidden=false}
+};
+async function claimGithub(ghToken){
+  if(!session||!session.token||session.token==='local')return false;
+  try{
+    const r=await fetch(API+'/api/github/link',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.token},body:JSON.stringify({gh_token:ghToken})});
+    if(!r.ok)return false;
+    const out=await r.json().catch(()=>({}));
+    session.githubConnected=true;session.logRepo=out.logRepo||session.logRepo;
+    localStorage.setItem('arc_session',JSON.stringify(session));localStorage.removeItem('arc_gh_token');updateAuthUI();return true;
+  }catch(e){return false}
+}
+$('#ghBtn').onclick=()=>{if(!session){openLogin();toast('LOG IN FIRST, THEN CONNECT GITHUB');return}window.location.href=API+'/auth/github?returnTo='+encodeURIComponent(location.href)};
+const qp=new URLSearchParams(location.search);
+if(qp.get('github')==='connected'){
+  const gt=qp.get('gh_token');
+  if(gt&&session){claimGithub(gt).then(ok=>{$('#ghStatus').textContent=ok?'GitHub connected — future logs also sync to your personal repo.':'GitHub sign-in worked, but linking failed — try Connect GitHub again.'})}
+  else if(gt){localStorage.setItem('arc_gh_token',gt);$('#ghStatus').textContent='GitHub authorised — now log in with your club code to link it.';openLogin()}
+  history.replaceState({},'',location.pathname);
+}
+updateAuthUI();
+loadData();
 
-<footer>
-  <img class="logo-img footer-logo" src="assets/logo.png" alt="ARC logo" width="56" height="56">
-  <p><strong>ARC</strong> — Automation &amp; Robotics Club, KLE Technological University, Hubballi · Built by ARC members, for ARC members · <a href="https://github.com/Chidanand26/ARC-club">github.com/Chidanand26/ARC-club</a></p>
-  <p class="muted small">Learning-path links were verified live on 28 Nov 2026. No member passwords or GitHub usernames are invented — members connect their own GitHub account. Backend live — GitHub log-sync enabled via the Vercel server.</p>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="data.js"></script>
-<script src="app.js"></script>
-<script type="module">
-/* ARC hero — Three.js 3D scene (MIT, jsDelivr CDN, three@0.187.0).
-   Wireframe torus knot + a small robot built from primitives, indigo on the
-   light theme. Pauses when scrolled out of view or the tab is hidden;
-   prefers-reduced-motion renders one static frame. If WebGL or the CDN
-   fails, the container falls back to a soft indigo radial wash. */
-import * as THREE from 'three';
-(function () {
-  const box = document.getElementById('hero-3d');
-  if (!box) return;
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function fallback() {
-    box.style.background = 'radial-gradient(circle at 70% 40%, rgba(79,70,229,0.12), transparent 60%), #FAFAF9';
+/* UI */
+let theme=document.documentElement.dataset.theme||'dark';
+$('#th').onclick=()=>{theme=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;store.set('theme',theme);window.t3&&window.t3(theme)};
+const NAV=[['Home','#s0'],['Today','#s1'],['Core','#s5'],['Domains','#s6'],['Duck','#s2'],['Teams','#s8'],['Log','#s3'],['Plan','#s4']];
+$('#nav').innerHTML=NAV.map(n=>`<a href="${n[1]}">${n[0]}</a>`).join('');
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
+const tk=store.get('tk',[0,0,0]),T=['Read today’s MicroDuck step','Run one simulation','Push a commit'];
+$('#tasks').innerHTML=T.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${tk[i]?'checked':''}><span>${t}</span></label>`).join('');
+const ring=()=>{const p=tk.filter(Boolean).length/3;$('#fg').style.strokeDashoffset=201*(1-p);$('#pct').textContent=Math.round(p*100)+'%'};
+$('#tasks').onchange=e=>{tk[e.target.dataset.i]=e.target.checked?1:0;store.set('tk',tk);ring();if(tk.every(Boolean))toast('ALL DONE · GOOD WORK')};ring();
+$('#wk').innerHTML=[...Array(8)].map((_,i)=>`<i>${i+1}</i>`).join('');
+const days=98;
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dayStr=off=>{const d=new Date();d.setDate(d.getDate()-off);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+let logDates=new Set(store.get('hist',[]));
+function renderHeat(){
+  $('#heat').innerHTML=Array.from({length:days},(_,k)=>{const i=days-1-k;return '<i data-l="'+(logDates.has(dayStr(i))?3:0)+'" class="'+(i===0?'today':'')+'"></i>'}).join('');
+  let s=0;for(let i=0;i<days;i++){if(logDates.has(dayStr(i)))s++;else break}
+  $('#st').textContent=pad(s);
+}
+async function refreshLogDates(){
+  if(session&&session.token&&session.token!=='local'){
+    try{const r=await fetch(API+'/api/logs');if(r.ok){const logs=await r.json();logs.filter(l=>l.member===session.name).forEach(l=>logDates.add(l.date))}}catch(e){}
   }
-  try {
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, box.clientWidth / box.clientHeight, 0.1, 100);
-    camera.position.set(0, 0.2, 6);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(box.clientWidth, box.clientHeight);
-    renderer.setClearColor(0x000000, 0);
-    box.appendChild(renderer.domElement);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x4F46E5, wireframe: true });
-    const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.05, 0.32, 96, 16), mat);
-    knot.position.set(-1.15, 0, 0);
-    scene.add(knot);
-    const robot = new THREE.Group();
-    const add = (geo, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); robot.add(m); return m; };
-    add(new THREE.BoxGeometry(0.9, 1.0, 0.6), 0, -0.1, 0);            // body
-    add(new THREE.BoxGeometry(0.68, 0.56, 0.56), 0, 0.82, 0);         // head
-    add(new THREE.CylinderGeometry(0.14, 0.14, 0.2, 10), 0, 0.47, 0); // neck
-    add(new THREE.CylinderGeometry(0.04, 0.04, 0.28, 8), 0, 1.24, 0); // antenna
-    add(new THREE.SphereGeometry(0.09, 12, 12), 0, 1.42, 0);          // antenna tip
-    add(new THREE.SphereGeometry(0.08, 12, 12), -0.16, 0.85, 0.28);   // eye L
-    add(new THREE.SphereGeometry(0.08, 12, 12), 0.16, 0.85, 0.28);    // eye R
-    add(new THREE.BoxGeometry(0.22, 0.72, 0.22), -0.62, -0.05, 0);    // arm L
-    add(new THREE.BoxGeometry(0.22, 0.72, 0.22), 0.62, -0.05, 0);     // arm R
-    add(new THREE.CylinderGeometry(0.13, 0.13, 0.55, 10), -0.24, -0.88, 0); // leg L
-    add(new THREE.CylinderGeometry(0.13, 0.13, 0.55, 10), 0.24, -0.88, 0);  // leg R
-    robot.position.set(1.45, 0.05, 0.2);
-    robot.rotation.y = -0.25;
-    scene.add(robot);
-    let mx = 0, my = 0;
-    window.addEventListener('pointermove', (e) => {
-      mx = (e.clientX / window.innerWidth) * 2 - 1;
-      my = (e.clientY / window.innerHeight) * 2 - 1;
-    });
-    function render(t) {
-      knot.rotation.x = t * 0.00025;
-      knot.rotation.y = t * 0.0004;
-      robot.position.y = 0.05 + Math.sin(t * 0.002) * 0.14;
-      robot.rotation.y = -0.25 + Math.sin(t * 0.0012) * 0.15;
-      camera.position.x += (mx * 0.55 - camera.position.x) * 0.06;
-      camera.position.y += (-my * 0.35 + 0.2 - camera.position.y) * 0.06;
-      camera.lookAt(0, 0, 0);
-      renderer.render(scene, camera);
-    }
-    function resize() {
-      const w = box.clientWidth, h = box.clientHeight;
-      if (!w || !h) return;
-      camera.aspect = w / h;
-      camera.position.z = camera.aspect < 1.4 ? 7.5 : 6; // pull back on narrow screens so nothing clips
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    }
-    window.addEventListener('resize', resize);
-    resize();
-    if (reduceMotion) { render(0); return; }
-    let running = true;
-    if (typeof IntersectionObserver !== 'undefined') {
-      new IntersectionObserver((es) => { running = es[0].isIntersecting; }, { threshold: 0.05 }).observe(box);
-    }
-    (function loop(t) {
-      requestAnimationFrame(loop);
-      if (!running || document.hidden) return;
-      render(t || 0);
-    })();
-  } catch (e) {
-    fallback();
+  renderHeat();
+}
+renderHeat();refreshLogDates();
+$('#commit').onclick=async()=>{
+  const text=$('#note').value.trim();if(!text)return toast('WRITE SOMETHING FIRST');
+  const date=todayStr();
+  if(session&&session.token&&session.token!=='local'){
+    try{
+      const r=await fetch(API+'/api/logs',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.token},body:JSON.stringify({date,learned:text,implemented:text,problems:'',next:''})});
+      if(r.ok){const out=await r.json().catch(()=>({}));logDates.add(date);store.set('hist',[...logDates]);renderHeat();$('#note').value='';return toast('LOGGED · SYNCED'+(out.syncedToGithub?' · GITHUB':''))}
+    }catch(e){}
+    logDates.add(date);store.set('hist',[...logDates]);renderHeat();$('#note').value='';return toast('LOGGED · LOCAL ONLY — SYNC FAILED');
   }
-})();
+  logDates.add(date);store.set('hist',[...logDates]);renderHeat();$('#note').value='';toast('LOGGED LOCALLY · LOG IN TO SYNC');openLogin();
+};
+/* reveal, nav, scramble */
+if('IntersectionObserver' in window){
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.2});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{threshold:.5});document.querySelectorAll('section').forEach(s=>so.observe(s));
+}else{document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'))}
+const hx=$('#hx'),fin=hx.textContent,CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ01#/';let f=0;
+const sc=setInterval(()=>{hx.textContent=[...fin].map((c,i)=>c===' '?' ':i<f?c:CH[Math.random()*CH.length|0]).join('');if((f+=.5)>fin.length){hx.textContent=fin;clearInterval(sc)}},40);
+const t0=Date.now();setInterval(()=>{const s=(Date.now()-t0)/1000|0;$('#clk').textContent=`${pad(s/3600|0)}:${pad(s/60%60|0)}:${pad(s%60)}`},1000);
+let lenis;try{lenis=new Lenis({lerp:.09});}catch(e){}
+$('#nav').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const el=document.querySelector(a.getAttribute('href'));lenis?lenis.scrollTo(el):el.scrollIntoView({behavior:'smooth'})};
+/* 3D · robot is built from MJCF-style XML (same tags as MuJoCo: body / joint / geom) */
+const leg=(n,y)=>`<body name="${n}_hip" pos="0 ${y} -.12"><joint name="${n}_hip_pitch" axis="0 1 0"/><geom type="box" size=".038 .03 .028" material="dark"/><geom type="capsule" fromto="0 0 0 0 0 -.22" size=".024" material="metal"/><body name="${n}_knee" pos="0 0 -.22"><joint name="${n}_knee" axis="0 1 0"/><geom type="sphere" size=".027" material="dark"/><geom type="capsule" fromto="0 0 0 0 0 -.2" size=".017" material="dark"/><body name="${n}_ankle" pos="0 0 -.2"><joint name="${n}_ankle" axis="0 1 0"/><geom type="box" size=".055 .032 .012" pos=".022 0 -.008" material="accent"/></body></body></body>`;
+const arm=(n,y)=>`<body name="${n}_shoulder" pos="0 ${y} .06"><joint name="${n}_shoulder" axis="0 1 0"/><geom type="sphere" size=".024" material="dark"/><geom type="capsule" fromto="0 0 0 0 0 -.13" size=".016" material="metal"/><body name="${n}_elbow" pos="0 0 -.13"><joint name="${n}_elbow" axis="0 1 0"/><geom type="sphere" size=".018" material="dark"/><geom type="capsule" fromto="0 0 0 0 0 -.12" size=".013" material="dark"/><geom type="sphere" pos="0 0 -.12" size=".016" material="accent"/></body></body>`;
+const XML=`<mujoco model="microduck_biped"><worldbody><body name="trunk" pos="0 0 .55"><geom type="box" size=".075 .05 .13" material="metal"/><geom type="box" size=".077 .052 .01" pos="0 0 .045" material="accent"/><geom type="box" size=".06 .04 .01" pos="0 0 -.06" material="dark"/>
+<body name="head" pos="0 0 .15"><joint name="head_yaw" axis="0 0 1"/><geom type="box" size=".05 .045 .04" material="dark"/><geom type="box" size=".012 .03 .014" pos=".05 0 0" material="accent"/><geom type="sphere" pos=".056 0 .005" size=".008" material="accent"/></body>
+${arm('l',.07)}${arm('r',-.07)}
+${leg('l',.055)}${leg('r',-.055)}</body></worldbody></mujoco>`;
+try{
+const cv=$('#gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const sc3=new THREE.Scene();sc3.fog=new THREE.Fog(0xebe7de,10,30);
+const cam=new THREE.PerspectiveCamera(40,1,.1,60);
+const hemi=new THREE.HemisphereLight(0xffffff,0xd8cfc0,1.05);sc3.add(hemi);
+const spot=new THREE.SpotLight(0xfff4e6,2.1,34,.55,.8);spot.position.set(3,11,5);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);sc3.add(spot,spot.target);
+const rim=new THREE.PointLight(0xff7a3c,1.3,16);sc3.add(rim);
+const mM=new THREE.MeshStandardMaterial({color:0xf4f1ea,metalness:.15,roughness:.34}),mD=new THREE.MeshStandardMaterial({color:0x2c2e33,metalness:.5,roughness:.4}),mA=new THREE.MeshStandardMaterial({color:0xff5a1f,emissive:0xff5a1f,emissiveIntensity:.25,roughness:.4});
+const MAT={metal:mM,dark:mD,accent:mA},edge=new THREE.LineBasicMaterial({color:0x17181b,transparent:true,opacity:.28});
+const J={},BODIES=[],Y=new THREE.Vector3(0,1,0);
+const nums=(e,a,d)=>(e.getAttribute(a)||d).trim().split(/\s+/).map(Number);
+const put=(G,m,o,line=1)=>{const k=new THREE.Mesh(G,m);k.castShadow=true;o.add(k);if(line)k.add(new THREE.LineSegments(new THREE.EdgesGeometry(G,30),edge));return k};
+function geom(c,g){const t=c.getAttribute('type'),s=nums(c,'size','0'),m=MAT[c.getAttribute('material')]||mM,o=new THREE.Group();o.position.set(...nums(c,'pos','0 0 0'));g.add(o);
+if(t==='box')put(new THREE.BoxGeometry(s[0]*2,s[1]*2,s[2]*2),m,o);
+else if(t==='sphere')put(new THREE.SphereGeometry(s[0],18,14),m,o,0);
+else if(t==='ellipsoid'){const k=put(new THREE.SphereGeometry(1,28,18),m,o,0);k.scale.set(s[0],s[1],s[2])}
+else if(t==='cylinder')put(new THREE.CylinderGeometry(s[0],s[0],s[1]*2,22).rotateX(Math.PI/2),m,o);
+else if(t==='capsule'){const f=nums(c,'fromto','0 0 0 0 0 1'),a=new THREE.Vector3(...f.slice(0,3)),b=new THREE.Vector3(...f.slice(3)),d=b.clone().sub(a),L=d.length(),k=put(new THREE.CylinderGeometry(s[0],s[0],L,16),m,o);k.position.copy(a).add(b).multiplyScalar(.5);k.quaternion.setFromUnitVectors(Y,d.normalize());[a,b].forEach(p=>{const e=put(new THREE.SphereGeometry(s[0],14,10),m,o,0);e.position.copy(p)})}}
+function build(el,parent){const g=new THREE.Group();g.position.set(...nums(el,'pos','0 0 0'));g.userData.b=g.position.clone();parent.add(g);BODIES.push(g);
+for(const c of el.children){const n=c.tagName;if(n==='joint')J[c.getAttribute('name')]={g,ax:new THREE.Vector3(...nums(c,'axis','0 0 1')),a:0};else if(n==='geom')geom(c,g);else if(n==='body')build(c,g)}return g}
+const loadXML=x=>{const d=new DOMParser().parseFromString(x,'application/xml');return build(d.querySelector('worldbody > body'),model)};
+const wrap=new THREE.Group(),model=new THREE.Group();model.rotation.x=-Math.PI/2;model.scale.setScalar(5);wrap.add(model);sc3.add(wrap);
+const trunk=loadXML(XML);
+const set=(n,a)=>{const j=J[n];if(j){j.a=a;j.g.quaternion.setFromAxisAngle(j.ax,a)}};
+/* stage */
+const stage=new THREE.Group();sc3.add(stage);
+const fl=new THREE.Mesh(new THREE.CircleGeometry(16,72).rotateX(-Math.PI/2),new THREE.ShadowMaterial({color:0x3a2412,opacity:.3}));fl.receiveShadow=true;stage.add(fl);const fl2=new THREE.Mesh(new THREE.CircleGeometry(14,72).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x101113,metalness:.55,roughness:.5}));fl2.receiveShadow=true;stage.add(fl2);
+const RM=[];[2.2,3.4,5,7.4].forEach((r,i)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.025,96).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:i==1?0xff5a1f:0x8d887d,transparent:true,opacity:i==1?.8:.5}));m.position.y=.01;RM.push(m);stage.add(m)});
+const tp=[];for(let i=0;i<120;i++){const a=i/120*Math.PI*2,r0=3.55,r1=i%5?3.65:3.85;tp.push(Math.cos(a)*r0,.012,Math.sin(a)*r0,Math.cos(a)*r1,.012,Math.sin(a)*r1)}
+const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(tp,3));stage.add(new THREE.LineSegments(tg,new THREE.LineBasicMaterial({color:0xff5a1f,transparent:true,opacity:.6})));
+const scan=new THREE.Mesh(new THREE.RingGeometry(2.4,2.44,72).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff5a1f,transparent:true,side:THREE.DoubleSide}));wrap.add(scan);
+const N=90,pa=new Float32Array(N*3);for(let i=0;i<N;i++){pa[i*3]=(Math.random()-.5)*14;pa[i*3+1]=Math.random()*6;pa[i*3+2]=(Math.random()-.5)*14}
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pa,3));const dustM=new THREE.PointsMaterial({color:0xff8a50,size:.04,transparent:true,opacity:.5});sc3.add(new THREE.Points(pg,dustM));
+const TH={dark:{fog:0x08090a,fn:8,ff:26,hs:0xaab4c4,hg:0x1a1008,hi:.55,si:2.4,sc:0xffffff,ri:2.6,rc:0xff5a1f,m:[0x4a4f56,.75,.32],d:[0x1b1d21,.6,.45],ei:.7,ec:0xff5a1f,eo:.45,rg:0x6a6e75,r0:.25,r1:.7,pc:0xffb37a,po:.55,ps:.035},light:{fog:0xebe7de,fn:10,ff:30,hs:0xffffff,hg:0xd8cfc0,hi:1.05,si:2.1,sc:0xfff4e6,ri:1.3,rc:0xff7a3c,m:[0xf4f1ea,.15,.34],d:[0x2c2e33,.5,.4],ei:.25,ec:0x17181b,eo:.28,rg:0x8d887d,r0:.5,r1:.8,pc:0xff8a50,po:.5,ps:.04}};
+window.t3=k=>{const c=TH[k]||TH.dark;sc3.fog.color.setHex(c.fog);sc3.fog.near=c.fn;sc3.fog.far=c.ff;hemi.color.setHex(c.hs);hemi.groundColor.setHex(c.hg);hemi.intensity=c.hi;spot.intensity=c.si;spot.color.setHex(c.sc);rim.intensity=c.ri;rim.color.setHex(c.rc);
+mM.color.setHex(c.m[0]);mM.metalness=c.m[1];mM.roughness=c.m[2];mD.color.setHex(c.d[0]);mD.metalness=c.d[1];mD.roughness=c.d[2];mA.emissiveIntensity=c.ei;edge.color.setHex(c.ec);edge.opacity=c.eo;
+RM.forEach((m,i)=>{m.material.color.setHex(i==1?0xff5a1f:c.rg);m.material.opacity=i==1?c.r1:c.r0});fl.visible=k==='light';fl2.visible=k!=='light';dustM.color.setHex(c.pc);dustM.opacity=c.po;dustM.size=c.ps};
+window.t3(document.documentElement.dataset.theme||'dark');
+let mx=0,my=0,sp=0,sT=0,drag=0,dr=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(drag)dr+=e.movementX*.008});
+cv.addEventListener('pointerdown',()=>drag=1);addEventListener('pointerup',()=>drag=0);
+const size=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
+const clk=new THREE.Clock(),sm=(a,b,t)=>a+(b-a)*t,s2=$('#s2'),LB=[['l_hip_pitch','HIP_PITCH_L'],['r_knee','KNEE_R'],['head_yaw','HEAD_CAM'],['l_ankle','ANKLE_L']],v3=new THREE.Vector3();
+(function loop(){requestAnimationFrame(loop);const t=clk.getElapsedTime(),narrow=innerWidth<760;
+const h=document.documentElement,p=scrollY/Math.max(1,h.scrollHeight-innerHeight);sp=sm(sp,p,.08);$('#prog').style.transform=`scaleX(${p})`;
+const r=s2.getBoundingClientRect(),e=Math.max(0,1-Math.abs(r.top+r.height/2-innerHeight/2)/(innerHeight*.75));sT=sm(sT,e,.07);
+const w=t*5.5,PH={l:0,r:Math.PI};
+for(const n in PH){const q=w+PH[n],sw=Math.sin(q),hip=.42*sw,knee=-.85*Math.max(0,sw);set(n+'_hip_pitch',hip);set(n+'_knee',knee);set(n+'_ankle',-(hip+knee)*.55);set(n+'_shoulder',-.3*sw);set(n+'_elbow',-.25*Math.max(0,-sw))}
+set('head_yaw',Math.sin(t*.7)*.5);trunk.rotation.z=-mx*.45;trunk.rotation.y=Math.sin(w*2)*.015;trunk.rotation.x=.05*Math.sin(w);
+BODIES.forEach(b=>{if(b!==trunk)b.position.copy(b.userData.b).multiplyScalar(1+sT*1.7)});trunk.position.z=.55+Math.abs(Math.sin(w))*.004+sT*.05;
+const ang=.5+sp*Math.PI*2.2+mx*.5+dr,dist=(narrow?11:9)-sT*1.4;
+wrap.position.set(narrow?0:2.1,narrow?1.1:0,0);stage.position.copy(wrap.position);stage.rotation.y=t*.06;
+cam.position.set(wrap.position.x+Math.sin(ang)*dist,3.1+sp*1.2-my*.8,Math.cos(ang)*dist);cam.lookAt(wrap.position.x,narrow?2.2:1.9,0);
+rim.position.set(wrap.position.x+Math.sin(ang+2.4)*4,2,Math.cos(ang+2.4)*4);spot.target.position.copy(wrap.position);
+const f=(t*.45)%1;scan.position.y=f*2.8;scan.material.opacity=Math.sin(Math.PI*f)*.85;
+const a=pg.attributes.position;for(let i=0;i<N;i++){let y=a.getY(i)+.004;if(y>6)y=0;a.setY(i,y)}a.needsUpdate=true;
+const show=sT>.3||p<.1?.95:0;LB.forEach((l,i)=>{const el=$('#l'+i),j=J[l[0]];j.g.getWorldPosition(v3);v3.project(cam);el.style.transform=`translate(${(v3.x*.5+.5)*innerWidth}px,${(-v3.y*.5+.5)*innerHeight}px)`;el.style.opacity=v3.z<1?show:0;el.innerHTML=`<b>${l[1]}</b>${((j.a*180/Math.PI)%360).toFixed(1)}°`});
+R.render(sc3,cam)})();
+}catch(err){console.error(err);$('#gl').style.display='none'}
 </script>
 </body>
 </html>
