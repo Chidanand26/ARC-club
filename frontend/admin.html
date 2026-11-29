@@ -81,9 +81,13 @@
   button.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
   button.ghost:hover { background: var(--surface2); }
   button:disabled { opacity: .55; cursor: wait; }
-  #msg, #loginMsg { white-space: pre-wrap; margin-top: .8rem; font-size: .95rem; line-height: 1.5; }
-  #msg.ok, #loginMsg.ok { color: var(--green); }
-  #msg.err, #loginMsg.err { color: var(--error); }
+  #msg, #loginMsg, #addMsg { white-space: pre-wrap; margin-top: .8rem; font-size: .95rem; line-height: 1.5; }
+  #msg.ok, #loginMsg.ok, #addMsg.ok { color: var(--green); }
+  #msg.err, #loginMsg.err, #addMsg.err { color: var(--error); }
+  #addShare { display: flex; gap: .5rem; align-items: center; justify-content: space-between; margin-top: .6rem; background: var(--green-soft); border: 1px solid var(--green-border); border-radius: 9px; padding: .55rem .7rem; font-size: .88rem; }
+  #addShare.hidden { display: none; }
+  #addShare code { font-family: ui-monospace, monospace; word-break: break-all; }
+  #addShare button { width: auto; margin: 0; padding: .35rem .6rem; font-size: .8rem; background: var(--green); }
   .hidden { display: none; }
   a { color: var(--accent); }
   /* ---------- member rows ---------- */
@@ -98,6 +102,7 @@
   .member .gh.no { color: var(--muted); }
   .member .row { display: flex; gap: .45rem; margin-top: .55rem; }
   .member .row input { flex: 1 1 auto; min-width: 0; font-family: ui-monospace, monospace; font-size: .92rem; }
+  .member .row select { flex: 0 0 auto; width: auto; min-width: 104px; padding: .55rem .5rem; font-size: .85rem; }
   .member .row button { width: auto; margin: 0; padding: .55rem .7rem; font-size: .85rem; white-space: nowrap; }
   .member .row button.ghost { background: var(--surface); }
   .member .share {
@@ -189,6 +194,29 @@
     <h2>Give every member a login code</h2>
     <p>Tap <b>Generate</b> for a strong random code, then <b>Set code</b>. After it saves, copy the code and send it to that member privately — never post codes in a group chat. Members log in on the dashboard with their name + this code.</p>
     <div id="members">Loading members…</div>
+
+    <div class="card" id="addMemberCard" style="margin-top:1rem">
+      <p class="eyebrow">Add a member or mentor</p>
+      <h2>Add someone new</h2>
+      <p>They appear on the roster and can log in with the code you set here. Only the admin (Chidanand) can add people — a Mentor role can log in and mentor, but cannot add members.</p>
+      <label>Name (as it should appear on the roster)
+        <input id="addName" autocomplete="off">
+      </label>
+      <label>Domain team
+        <select id="addDomain"></select>
+      </label>
+      <label>Login code
+        <input id="addCode" type="text" placeholder="New code" autocomplete="new-password">
+      </label>
+      <button class="ghost" id="addGenBtn" type="button" style="margin-top:.5rem">Generate</button>
+      <label>Role
+        <select id="addRole"><option>Member</option><option>Mentor</option><option>Admin</option></select>
+      </label>
+      <button id="addBtn">Add member</button>
+      <div id="addMsg"></div>
+      <div id="addShare" class="hidden"><code id="addShareCode"></code><button id="addCopyBtn" type="button">Copy</button></div>
+    </div>
+
     <button class="ghost" id="logoutBtn">Log out</button>
   </div>
 
@@ -368,6 +396,14 @@ async function loadMembers() {
       input.type = 'text';
       input.placeholder = 'New code for ' + m.name;
       input.setAttribute('autocomplete', 'new-password');
+      const roleSel = document.createElement('select');
+      roleSel.setAttribute('aria-label', 'Role for ' + m.name);
+      ['Member', 'Mentor', 'Admin'].forEach((r) => {
+        const o = document.createElement('option');
+        o.value = r; o.textContent = r;
+        roleSel.appendChild(o);
+      });
+      roleSel.value = ['Member', 'Mentor', 'Admin'].includes(m.role) ? m.role : 'Member';
       const genBtn = document.createElement('button');
       genBtn.className = 'ghost';
       genBtn.type = 'button';
@@ -387,7 +423,7 @@ async function loadMembers() {
         const code = input.value.trim();
         if (!code) return;
         setBtn.disabled = true;
-        const res = await post('/api/admin/set-code', { name: m.name, code, role: 'Member' }, true);
+        const res = await post('/api/admin/set-code', { name: m.name, code, role: roleSel.value }, true);
         setBtn.disabled = false;
         if (!res.ok) {
           alert((res.data && res.data.error) || 'Failed to set code.');
@@ -405,7 +441,7 @@ async function loadMembers() {
         share.classList.remove('hidden');
         refreshStatus();
       });
-      rowEl.append(input, genBtn, setBtn);
+      rowEl.append(input, genBtn, setBtn, roleSel);
       row.append(who, gh, rowEl, share);
       box.appendChild(row);
     });
@@ -413,6 +449,36 @@ async function loadMembers() {
     box.textContent = 'Could not load members — check your connection and try again.';
   }
 }
+
+/* ---------- add a member / mentor ---------- */
+const TEAM_FALLBACK = ['Mechanical Design and CAD', 'Electronics and Embedded Systems', 'Control Systems and Mechatronics', 'Perception', 'AI and Machine Learning', 'ROS, Simulation and Digital Twin', 'Drones and Autonomous Navigation'];
+async function fillAddDomains() {
+  let teams = TEAM_FALLBACK;
+  try {
+    const r = await fetch('data.json');
+    if (r.ok) { const d = await r.json(); if (d.teams && d.teams.length) teams = d.teams.map((t) => t.domain); }
+  } catch (e) { /* fall back to the hardcoded list */ }
+  $('addDomain').innerHTML = teams.map((t) => '<option>' + t + '</option>').join('');
+}
+fillAddDomains();
+$('addGenBtn').addEventListener('click', () => { $('addCode').value = randomCode(); $('addCode').focus(); });
+$('addBtn').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  const name = $('addName').value.trim(), domain = $('addDomain').value, code = $('addCode').value.trim(), role = $('addRole').value;
+  if (!name || !code) return show($('addMsg'), 'Enter a name and a code first.', false);
+  btn.disabled = true;
+  const res = await post('/api/admin/members', { name, domain, code, role }, true);
+  btn.disabled = false;
+  if (!res.ok) return show($('addMsg'), (res.data && res.data.error) || ('Failed (HTTP ' + res.status + ').'), false);
+  show($('addMsg'), 'Added ' + name + ' (' + role + ', ' + domain + '). Send them their code privately.', true);
+  $('addShareCode').textContent = name + ': ' + code;
+  $('addShare').classList.remove('hidden');
+  $('addName').value = '';
+  $('addCode').value = '';
+  loadMembers();
+  refreshStatus();
+});
+$('addCopyBtn').addEventListener('click', () => copyText($('addShareCode').textContent, $('addCopyBtn')));
 
 // If already logged in as admin (token saved), skip to step 3.
 if (token && myName) {
