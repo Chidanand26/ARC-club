@@ -476,7 +476,51 @@
   ],
   "repoStructure": "MICRODUCK/\n├── mechanical/ (cad, assembly, reports)\n├── electronics/ (schematic, pcb, firmware)\n├── control/ (kinematics, balance, gait)\n├── perception/ (object_detection, tracking, depth)\n├── ai_ml/ (environment, training, models)\n├── ros_simulation/ (urdf, gazebo, ros2_ws)\n├── navigation/ (path_planning, obstacle_avoidance, waypoint_following)\n└── documentation/ (weekly_reports, architecture, final_report)"
  },
- "teams": [
+ "dailyGoals": {
+    "shared": [
+      {"id": "s0", "text": "Read today's MicroDuck step"},
+      {"id": "s1", "text": "Run one simulation"},
+      {"id": "s2", "text": "Push a commit"}
+    ],
+    "domains": {
+      "mechanical": [
+        {"id": "d0", "text": "Finish one FreeCAD sketch or part"},
+        {"id": "d1", "text": "Check one joint, DOF or servo mount"},
+        {"id": "d2", "text": "Update the CAD assembly or mass report"}
+      ],
+      "electronics": [
+        {"id": "d0", "text": "Test one ESP32 circuit or simulation"},
+        {"id": "d1", "text": "Read one datasheet section for a chosen part"},
+        {"id": "d2", "text": "Update the power budget or wiring note"}
+      ],
+      "control": [
+        {"id": "d0", "text": "Work one FK or IK step"},
+        {"id": "d1", "text": "Tune one PID value in simulation"},
+        {"id": "d2", "text": "Log one balance or gait test result"}
+      ],
+      "perception": [
+        {"id": "d0", "text": "Run one OpenCV pipeline test"},
+        {"id": "d1", "text": "Test one detection or tracking case"},
+        {"id": "d2", "text": "Check one camera calibration or transform"}
+      ],
+      "ai-ml": [
+        {"id": "d0", "text": "Run one training or evaluation step"},
+        {"id": "d1", "text": "Tune one reward term"},
+        {"id": "d2", "text": "Log one training graph or result"}
+      ],
+      "ros-sim": [
+        {"id": "d0", "text": "Build or launch one ROS 2 node"},
+        {"id": "d1", "text": "Test one URDF or Gazebo change"},
+        {"id": "d2", "text": "Check one topic or TF in RViz"}
+      ],
+      "navigation": [
+        {"id": "d0", "text": "Run one planner test (A* or Dijkstra)"},
+        {"id": "d1", "text": "Tune one obstacle-avoidance parameter"},
+        {"id": "d2", "text": "Log one waypoint-following test"}
+      ]
+    }
+  },
+  "teams": [
   {
    "domain": "Mechanical Design and CAD",
    "slug": "mechanical",
