@@ -38,14 +38,13 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:8080';
 // CORS needs a bare origin (scheme + host), but FRONTEND_URL carries the
-// Pages path (https://chidanand26.github.io./ARC-club/). Passing the full URL
+// Pages path (https://chidanand26.github.io/ARC-club/). Passing the full URL
 // as the allowed origin made browsers reject every fetch from the dashboard
 // (ACAO must equal the page's Origin exactly). Derive the origin here.
 const FRONTEND_ORIGIN = new URL(FRONTEND_URL).origin;
 
 app.use(cors({ origin: FRONTEND_ORIGIN, credentials: true }));
 app.use(express.json());
-
 
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const newToken = () => crypto.randomBytes(32).toString('hex');
@@ -236,6 +235,29 @@ app.post('/api/logs', auth, ah(async (req, res) => {
     } catch (err) { console.warn('GitHub log sync failed:', err.message); }
   }
   res.status(201).json(log);
+}));
+
+// ---------- domain questions ----------
+// GET /api/questions is public (optionally ?domain=<slug>); POST needs a
+// logged-in member session. Domain must be one of the 7 real slugs and
+// the question must be non-empty. Stored like logs (arc:questions).
+const QUESTION_DOMAINS = ['mechanical', 'electronics', 'control', 'perception', 'ai-ml', 'ros-sim', 'navigation'];
+app.get('/api/questions', ah(async (req, res) => {
+  const all = await store.getQuestions();
+  const { domain } = req.query;
+  res.json(domain ? all.filter((q) => q.domain === domain) : all);
+}));
+
+app.post('/api/questions', auth, ah(async (req, res) => {
+  const { domain, question } = req.body || {};
+  if (!QUESTION_DOMAINS.includes(domain)) return res.status(400).json({ error: 'Unknown domain.' });
+  const text = String(question || '').trim();
+  if (!text) return res.status(400).json({ error: 'Question cannot be empty.' });
+  if (text.length > 500) return res.status(400).json({ error: 'Question is too long (500 characters max).' });
+  const q = { id: crypto.randomUUID(), domain, question: text, member: req.session.name, createdAt: new Date().toISOString() };
+  const all = await store.getQuestions();
+  all.unshift(q); await store.saveQuestions(all);
+  res.status(201).json(q);
 }));
 
 app.get('/', (req, res) => res.json({ ok: true, service: 'arc-club-server', docs: 'See README.md. Frontend lives in /frontend, deploy it to GitHub Pages.' }));
