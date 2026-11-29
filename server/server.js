@@ -37,9 +37,15 @@ const store = require('./store');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:8080';
+// CORS needs a bare origin (scheme + host), but FRONTEND_URL carries the
+// Pages path (https://chidanand26.github.io./ARC-club/). Passing the full URL
+// as the allowed origin made browsers reject every fetch from the dashboard
+// (ACAO must equal the page's Origin exactly). Derive the origin here.
+const FRONTEND_ORIGIN = new URL(FRONTEND_URL).origin;
 
-app.use(cors({ origin: FRONTEND_URL, credentials: true }));
+app.use(cors({ origin: FRONTEND_ORIGIN, credentials: true }));
 app.use(express.json());
+
 
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const newToken = () => crypto.randomBytes(32).toString('hex');
