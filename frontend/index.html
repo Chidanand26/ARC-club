@@ -8,6 +8,13 @@
 <link rel="icon" href="assets/logo.png">
 <script>try{if(JSON.parse(localStorage.getItem("theme"))==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script type="importmap">
+{"imports":{
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+  "mujoco": "https://cdn.jsdelivr.net/npm/mujoco@3.1.16/mujoco.js"
+}}
+</script>
 <style>
 :root{--bg:#08090a;--pn:rgba(14,15,17,.72);--ln:#2a2c30;--tx:#ece9e2;--mu:#8d8a84;--glow:#20130a;--vig:rgba(8,9,10,.85);--h0:#1a1c1f;--h1:#4a2414;--h2:#a63d14;--sh:0 18px 50px -24px rgba(0,0,0,.7);--shn:0 12px 36px -12px rgba(0,0,0,.6);--ac:#ff5a1f;--sans:'Archivo',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
 box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -113,6 +120,7 @@ select.fld option{background:var(--bg);color:var(--tx)}
 nav{max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav a{flex:none}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -120,7 +128,7 @@ nav a{flex:none}
 <div class="hud"><b>ARC</b><span class="r"><span id="userChip" hidden></span><a class="hbtn" id="adminLink" href="./admin.html" hidden>ADMIN</a><button class="hbtn" id="loginBtn">LOG IN</button><button class="hbtn" id="logoutBtn" hidden>LOG OUT</button>SESSION <i id="clk">00:00:00</i><button id="th" aria-label="Toggle light or dark theme"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button></span></div>
 <div class="toast" id="toast"></div>
 <main>
-<section id="s0"><div class="col"><div class="tag">Automation &amp; Robotics Club</div><h1 id="hx">MISSION CONTROL</h1><p>Your build log, your robot, your streak.</p><div class="hint">↓ SCROLL · DRAG TO ORBIT</div><div class="hint" style="margin-top:8px">BUILT BY ARC MEMBERS · FOR ARC MEMBERS</div></div></section>
+<section id="s0"><div class="col"><div class="tag">Automation &amp; Robotics Club</div><h1 id="hx">MISSION CONTROL</h1><p>Your build log, your robot, your streak.</p><div class="hint">↓ SCROLL · DRAG TO ORBIT</div><div class="hint" style="margin-top:8px">BUILT BY ARC MEMBERS · FOR ARC MEMBERS</div><div class="hint" id="duckState" style="margin-top:8px">LOADING DUCK…</div></div></section>
 <section id="s1"><div class="col card rv"><div class="tag">Today</div>
 <div class="ring"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" id="fg" cx="38" cy="38" r="32"/></svg><div><b id="pct">0%</b><small>DAILY PROGRESS</small></div></div>
 <div class="tasks" id="tasks"></div></div></section>
@@ -136,14 +144,17 @@ nav a{flex:none}
 <section id="s4"><div class="col card rv"><div class="tag">Semester plan</div><div id="planList"><p class="hint">Loading plan…</p></div></div></section>
 </main>
 <div class="foot" id="foot"></div>
-<div class="lbl" id="l0"></div><div class="lbl" id="l1"></div><div class="lbl x" id="l2"></div><div class="lbl x" id="l3"></div><div class="src">MODEL · MJCF-DRIVEN · BIPEDAL MICRODUCK</div>
+<div class="lbl" id="l0"></div><div class="lbl" id="l1"></div><div class="lbl x" id="l2"></div><div class="lbl x" id="l3"></div><div class="src">ROBOT: OPEN DUCK MINI (APACHE-2.0) · PHYSICS: MUJOCO</div>
 <div class="ovl" id="loginOvl" hidden><div class="card modal"><div class="tag">Log in to ARC</div><h2 style="font-size:26px;margin-bottom:8px">Club code</h2><p>Choose your name, enter the code your admin gave you.</p><select class="fld" id="loginName"></select><input class="fld" id="loginCode" type="password" placeholder="Club code" autocomplete="off"><div class="err" id="loginError" hidden></div><button class="btn" id="doLogin">Log in</button><button class="btn" id="closeLogin" style="background:transparent;border:1px solid var(--ln);color:var(--tx);box-shadow:none">Cancel</button></div></div>
 <nav id="nav"></nav>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.3/dist/lenis.min.js"></script>
-<script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import loadMujoco from 'mujoco';
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var applyTheme=null; /* assigned by the 3D section once the scene exists */
 /* ARC data + auth (backend: https://arc-club-opal.vercel.app) */
 const API='https://arc-club-opal.vercel.app';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -186,7 +197,7 @@ function renderPlan(){
   $('#planList').innerHTML=DATA.semesterPlan.map((p,i)=>`<div class="ph${i===0?' cur':''}"><small>${esc(p.dates.toUpperCase())}</small><h3>${esc(p.title)}</h3><p>${esc(p.goal)}</p><p style="font-size:12px;color:var(--mu)">${esc(p.gate)}</p></div>`).join('');
 }
 function renderFoot(){
-  $('#foot').innerHTML=`${esc(DATA.club.tagline)}<br><a href="${esc(DATA.club.repo)}" target="_blank" rel="noopener">${esc(DATA.club.repo.replace('https://',''))}</a> · ${esc(DATA.club.institution)}`;
+  $('#foot').innerHTML=`${esc(DATA.club.tagline)}<br><a href="${esc(DATA.club.repo)}" target="_blank" rel="noopener">${esc(DATA.club.repo.replace('https://',''))}</a> · ${esc(DATA.club.institution)}<br>ROBOT: <a href="https://github.com/apirrone/Open_Duck_Mini" target="_blank" rel="noopener">OPEN DUCK MINI</a> (APACHE-2.0) · PHYSICS: <a href="https://mujoco.org" target="_blank" rel="noopener">MUJOCO</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">LICENSE</a>`;
 }
 function fillLoginNames(){
   const names=[];DATA.teams.forEach(t=>t.members.forEach(m=>names.push(m.name)));names.sort();
@@ -239,7 +250,7 @@ loadData();
 
 /* UI */
 let theme=document.documentElement.dataset.theme||'dark';
-$('#th').onclick=()=>{theme=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;store.set('theme',theme);window.t3&&window.t3(theme)};
+$('#th').onclick=()=>{theme=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;store.set('theme',theme);applyTheme&&applyTheme(theme)};
 const NAV=[['Home','#s0'],['Today','#s1'],['Core','#s5'],['Domains','#s6'],['Duck','#s2'],['Teams','#s8'],['Log','#s3'],['Plan','#s4']];
 $('#nav').innerHTML=NAV.map(n=>`<a href="${n[1]}">${n[0]}</a>`).join('');
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)};
@@ -285,14 +296,20 @@ const hx=$('#hx'),fin=hx.textContent,CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ01#/';let f=0
 const sc=setInterval(()=>{hx.textContent=[...fin].map((c,i)=>c===' '?' ':i<f?c:CH[Math.random()*CH.length|0]).join('');if((f+=.5)>fin.length){hx.textContent=fin;clearInterval(sc)}},40);
 const t0=Date.now();setInterval(()=>{const s=(Date.now()-t0)/1000|0;$('#clk').textContent=`${pad(s/3600|0)}:${pad(s/60%60|0)}:${pad(s%60)}`},1000);
 let lenis;try{lenis=new Lenis({lerp:.09});}catch(e){}
+(function lenisLoop(time){if(lenis)lenis.raf(time);requestAnimationFrame(lenisLoop)})(0);
 $('#nav').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();const el=document.querySelector(a.getAttribute('href'));lenis?lenis.scrollTo(el):el.scrollIntoView({behavior:'smooth'})};
-/* 3D · robot is built from MJCF-style XML (same tags as MuJoCo: body / joint / geom) */
-const leg=(n,y)=>`<body name="${n}_hip" pos="0 ${y} -.12"><joint name="${n}_hip_pitch" axis="0 1 0"/><geom type="box" size=".038 .03 .028" material="dark"/><geom type="capsule" fromto="0 0 0 0 0 -.22" size=".024" material="metal"/><body name="${n}_knee" pos="0 0 -.22"><joint name="${n}_knee" axis="0 1 0"/><geom type="sphere" size=".027" material="dark"/><geom type="capsule" fromto="0 0 0 0 0 -.2" size=".017" material="dark"/><body name="${n}_ankle" pos="0 0 -.2"><joint name="${n}_ankle" axis="0 1 0"/><geom type="box" size=".055 .032 .012" pos=".022 0 -.008" material="accent"/></body></body></body>`;
-const arm=(n,y)=>`<body name="${n}_shoulder" pos="0 ${y} .06"><joint name="${n}_shoulder" axis="0 1 0"/><geom type="sphere" size=".024" material="dark"/><geom type="capsule" fromto="0 0 0 0 0 -.13" size=".016" material="metal"/><body name="${n}_elbow" pos="0 0 -.13"><joint name="${n}_elbow" axis="0 1 0"/><geom type="sphere" size=".018" material="dark"/><geom type="capsule" fromto="0 0 0 0 0 -.12" size=".013" material="dark"/><geom type="sphere" pos="0 0 -.12" size=".016" material="accent"/></body></body>`;
-const XML=`<mujoco model="microduck_biped"><worldbody><body name="trunk" pos="0 0 .55"><geom type="box" size=".075 .05 .13" material="metal"/><geom type="box" size=".077 .052 .01" pos="0 0 .045" material="accent"/><geom type="box" size=".06 .04 .01" pos="0 0 -.06" material="dark"/>
-<body name="head" pos="0 0 .15"><joint name="head_yaw" axis="0 0 1"/><geom type="box" size=".05 .045 .04" material="dark"/><geom type="box" size=".012 .03 .014" pos=".05 0 0" material="accent"/><geom type="sphere" pos=".056 0 .005" size=".008" material="accent"/></body>
-${arm('l',.07)}${arm('r',-.07)}
-${leg('l',.055)}${leg('r',-.055)}</body></worldbody></mujoco>`;
+/* 3D · REAL Open Duck Mini v2 (Apache-2.0) simulated in MuJoCo WASM.
+   Model: https://github.com/apirrone/Open_Duck_Mini (commit b23317a).
+   Physics runs in meters; the render group scales it x5 to match the stage.
+   Gait targets are PD set-points ONLY — balance, contacts and motion come
+   from the simulator. The duck walks on a treadmill: root x/y/yaw are
+   re-centred every frame so it stays on stage. */
+const ODM_SHA='b23317a485b3cec7d8417f352478778b3475173c';
+const ODM_BASE=`https://cdn.jsdelivr.net/gh/apirrone/Open_Duck_Mini@${ODM_SHA}/mini_bdx/robots/open_duck_mini_v2/`;
+const MUJOCO_BASE='https://cdn.jsdelivr.net/npm/mujoco@3.1.16/';
+const MODEL_SCALE=5;
+const duckState=$('#duckState');
+const setDuckState=t=>{if(duckState)duckState.textContent=t;};
 try{
 const cv=$('#gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const sc3=new THREE.Scene();sc3.fog=new THREE.Fog(0xebe7de,10,30);
@@ -301,23 +318,19 @@ const hemi=new THREE.HemisphereLight(0xffffff,0xd8cfc0,1.05);sc3.add(hemi);
 const spot=new THREE.SpotLight(0xfff4e6,2.1,34,.55,.8);spot.position.set(3,11,5);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);sc3.add(spot,spot.target);
 const rim=new THREE.PointLight(0xff7a3c,1.3,16);sc3.add(rim);
 const mM=new THREE.MeshStandardMaterial({color:0xf4f1ea,metalness:.15,roughness:.34}),mD=new THREE.MeshStandardMaterial({color:0x2c2e33,metalness:.5,roughness:.4}),mA=new THREE.MeshStandardMaterial({color:0xff5a1f,emissive:0xff5a1f,emissiveIntensity:.25,roughness:.4});
-const MAT={metal:mM,dark:mD,accent:mA},edge=new THREE.LineBasicMaterial({color:0x17181b,transparent:true,opacity:.28});
-const J={},BODIES=[],Y=new THREE.Vector3(0,1,0);
-const nums=(e,a,d)=>(e.getAttribute(a)||d).trim().split(/\s+/).map(Number);
-const put=(G,m,o,line=1)=>{const k=new THREE.Mesh(G,m);k.castShadow=true;o.add(k);if(line)k.add(new THREE.LineSegments(new THREE.EdgesGeometry(G,30),edge));return k};
-function geom(c,g){const t=c.getAttribute('type'),s=nums(c,'size','0'),m=MAT[c.getAttribute('material')]||mM,o=new THREE.Group();o.position.set(...nums(c,'pos','0 0 0'));g.add(o);
-if(t==='box')put(new THREE.BoxGeometry(s[0]*2,s[1]*2,s[2]*2),m,o);
-else if(t==='sphere')put(new THREE.SphereGeometry(s[0],18,14),m,o,0);
-else if(t==='ellipsoid'){const k=put(new THREE.SphereGeometry(1,28,18),m,o,0);k.scale.set(s[0],s[1],s[2])}
-else if(t==='cylinder')put(new THREE.CylinderGeometry(s[0],s[0],s[1]*2,22).rotateX(Math.PI/2),m,o);
-else if(t==='capsule'){const f=nums(c,'fromto','0 0 0 0 0 1'),a=new THREE.Vector3(...f.slice(0,3)),b=new THREE.Vector3(...f.slice(3)),d=b.clone().sub(a),L=d.length(),k=put(new THREE.CylinderGeometry(s[0],s[0],L,16),m,o);k.position.copy(a).add(b).multiplyScalar(.5);k.quaternion.setFromUnitVectors(Y,d.normalize());[a,b].forEach(p=>{const e=put(new THREE.SphereGeometry(s[0],14,10),m,o,0);e.position.copy(p)})}}
-function build(el,parent){const g=new THREE.Group();g.position.set(...nums(el,'pos','0 0 0'));g.userData.b=g.position.clone();parent.add(g);BODIES.push(g);
-for(const c of el.children){const n=c.tagName;if(n==='joint')J[c.getAttribute('name')]={g,ax:new THREE.Vector3(...nums(c,'axis','0 0 1')),a:0};else if(n==='geom')geom(c,g);else if(n==='body')build(c,g)}return g}
-const loadXML=x=>{const d=new DOMParser().parseFromString(x,'application/xml');return build(d.querySelector('worldbody > body'),model)};
-const wrap=new THREE.Group(),model=new THREE.Group();model.rotation.x=-Math.PI/2;model.scale.setScalar(5);wrap.add(model);sc3.add(wrap);
-const trunk=loadXML(XML);
-const set=(n,a)=>{const j=J[n];if(j){j.a=a;j.g.quaternion.setFromAxisAngle(j.ax,a)}};
-/* stage */
+/* material by mesh name: light body, dark feet/electronics, orange antenna/switch */
+function matFor(name){
+  if(/antenna|power_switch/.test(name))return mA;
+  if(/foot|sg90|board|raspberry|bms|cell|bno055|usb_c|holder|leg_spacer|roll_bearing|palonier/.test(name))return mD;
+  return mM;
+}
+const TH={dark:{fog:0x08090a,fn:8,ff:26,hs:0xaab4c4,hg:0x1a1008,hi:.55,si:2.4,sc:0xffffff,ri:2.6,rc:0xff5a1f,m:[0x4a4f56,.75,.32],d:[0x1b1d21,.6,.45],ei:.7,rg:0x6a6e75,r0:.25,r1:.7,pc:0xffb37a,po:.55,ps:.035},light:{fog:0xebe7de,fn:10,ff:30,hs:0xffffff,hg:0xd8cfc0,hi:1.05,si:2.1,sc:0xfff4e6,ri:1.3,rc:0xff7a3c,m:[0xf4f1ea,.15,.34],d:[0x2c2e33,.5,.4],ei:.25,rg:0x8d887d,r0:.5,r1:.8,pc:0xff8a50,po:.5,ps:.04}};
+applyTheme=k=>{const c=TH[k]||TH.dark;sc3.fog.color.setHex(c.fog);sc3.fog.near=c.fn;sc3.fog.far=c.ff;hemi.color.setHex(c.hs);hemi.groundColor.setHex(c.hg);hemi.intensity=c.hi;spot.intensity=c.si;spot.color.setHex(c.sc);rim.intensity=c.ri;rim.color.setHex(c.rc);
+mM.color.setHex(c.m[0]);mM.metalness=c.m[1];mM.roughness=c.m[2];mD.color.setHex(c.d[0]);mD.metalness=c.d[1];mD.roughness=c.d[2];mA.emissiveIntensity=c.ei;
+RM.forEach((m,i)=>{m.material.color.setHex(i==1?0xff5a1f:c.rg);m.material.opacity=i==1?c.r1:c.r0});fl.visible=k==='light';fl2.visible=k!=='light';dustM.color.setHex(c.pc);dustM.opacity=c.po;dustM.size=c.ps};
+/* stage (floor disc, orbit rings, scan ring, dust) — same stage as before */
+const wrap=new THREE.Group();sc3.add(wrap);
+const duckGroup=new THREE.Group();duckGroup.scale.setScalar(MODEL_SCALE);duckGroup.rotation.x=-Math.PI/2;wrap.add(duckGroup);
 const stage=new THREE.Group();sc3.add(stage);
 const fl=new THREE.Mesh(new THREE.CircleGeometry(16,72).rotateX(-Math.PI/2),new THREE.ShadowMaterial({color:0x3a2412,opacity:.3}));fl.receiveShadow=true;stage.add(fl);const fl2=new THREE.Mesh(new THREE.CircleGeometry(14,72).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x101113,metalness:.55,roughness:.5}));fl2.receiveShadow=true;stage.add(fl2);
 const RM=[];[2.2,3.4,5,7.4].forEach((r,i)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.025,96).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:i==1?0xff5a1f:0x8d887d,transparent:true,opacity:i==1?.8:.5}));m.position.y=.01;RM.push(m);stage.add(m)});
@@ -326,31 +339,200 @@ const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32
 const scan=new THREE.Mesh(new THREE.RingGeometry(2.4,2.44,72).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff5a1f,transparent:true,side:THREE.DoubleSide}));wrap.add(scan);
 const N=90,pa=new Float32Array(N*3);for(let i=0;i<N;i++){pa[i*3]=(Math.random()-.5)*14;pa[i*3+1]=Math.random()*6;pa[i*3+2]=(Math.random()-.5)*14}
 const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pa,3));const dustM=new THREE.PointsMaterial({color:0xff8a50,size:.04,transparent:true,opacity:.5});sc3.add(new THREE.Points(pg,dustM));
-const TH={dark:{fog:0x08090a,fn:8,ff:26,hs:0xaab4c4,hg:0x1a1008,hi:.55,si:2.4,sc:0xffffff,ri:2.6,rc:0xff5a1f,m:[0x4a4f56,.75,.32],d:[0x1b1d21,.6,.45],ei:.7,ec:0xff5a1f,eo:.45,rg:0x6a6e75,r0:.25,r1:.7,pc:0xffb37a,po:.55,ps:.035},light:{fog:0xebe7de,fn:10,ff:30,hs:0xffffff,hg:0xd8cfc0,hi:1.05,si:2.1,sc:0xfff4e6,ri:1.3,rc:0xff7a3c,m:[0xf4f1ea,.15,.34],d:[0x2c2e33,.5,.4],ei:.25,ec:0x17181b,eo:.28,rg:0x8d887d,r0:.5,r1:.8,pc:0xff8a50,po:.5,ps:.04}};
-window.t3=k=>{const c=TH[k]||TH.dark;sc3.fog.color.setHex(c.fog);sc3.fog.near=c.fn;sc3.fog.far=c.ff;hemi.color.setHex(c.hs);hemi.groundColor.setHex(c.hg);hemi.intensity=c.hi;spot.intensity=c.si;spot.color.setHex(c.sc);rim.intensity=c.ri;rim.color.setHex(c.rc);
-mM.color.setHex(c.m[0]);mM.metalness=c.m[1];mM.roughness=c.m[2];mD.color.setHex(c.d[0]);mD.metalness=c.d[1];mD.roughness=c.d[2];mA.emissiveIntensity=c.ei;edge.color.setHex(c.ec);edge.opacity=c.eo;
-RM.forEach((m,i)=>{m.material.color.setHex(i==1?0xff5a1f:c.rg);m.material.opacity=i==1?c.r1:c.r0});fl.visible=k==='light';fl2.visible=k!=='light';dustM.color.setHex(c.pc);dustM.opacity=c.po;dustM.size=c.ps};
-window.t3(document.documentElement.dataset.theme||'dark');
-let mx=0,my=0,sp=0,sT=0,drag=0,dr=0;
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;if(drag)dr+=e.movementX*.008});
-cv.addEventListener('pointerdown',()=>drag=1);addEventListener('pointerup',()=>drag=0);
+applyTheme(document.documentElement.dataset.theme||'dark');
+/* camera: OrbitControls owns it (drag to orbit); scroll turns the model instead */
+const controls=new OrbitControls(cam,cv);
+controls.enableDamping=true;controls.dampingFactor=.08;
+controls.enablePan=false;controls.enableZoom=false;
+controls.minDistance=4;controls.maxDistance=16;
+controls.maxPolarAngle=1.45;controls.minPolarAngle=.15;
+cv.style.touchAction='pan-y';
+function placeWrap(){
+  const narrow=innerWidth<760;
+  wrap.position.set(narrow?0:2.1,narrow?1.1:0,0);stage.position.copy(wrap.position);
+  const dist=narrow?11:8.5,ty=narrow?1.4:1.05;
+  cam.position.set(wrap.position.x+Math.sin(.5)*dist,ty+1.9,Math.cos(.5)*dist);
+  controls.target.set(wrap.position.x,ty,0);controls.update();
+}
+placeWrap();
 const size=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};size();addEventListener('resize',size);
-const clk=new THREE.Clock(),sm=(a,b,t)=>a+(b-a)*t,s2=$('#s2'),LB=[['l_hip_pitch','HIP_PITCH_L'],['r_knee','KNEE_R'],['head_yaw','HEAD_CAM'],['l_ankle','ANKLE_L']],v3=new THREE.Vector3();
-(function loop(){requestAnimationFrame(loop);const t=clk.getElapsedTime(),narrow=innerWidth<760;
-const h=document.documentElement,p=scrollY/Math.max(1,h.scrollHeight-innerHeight);sp=sm(sp,p,.08);$('#prog').style.transform=`scaleX(${p})`;
-const r=s2.getBoundingClientRect(),e=Math.max(0,1-Math.abs(r.top+r.height/2-innerHeight/2)/(innerHeight*.75));sT=sm(sT,e,.07);
-const w=t*5.5,PH={l:0,r:Math.PI};
-for(const n in PH){const q=w+PH[n],sw=Math.sin(q),hip=.42*sw,knee=-.85*Math.max(0,sw);set(n+'_hip_pitch',hip);set(n+'_knee',knee);set(n+'_ankle',-(hip+knee)*.55);set(n+'_shoulder',-.3*sw);set(n+'_elbow',-.25*Math.max(0,-sw))}
-set('head_yaw',Math.sin(t*.7)*.5);trunk.rotation.z=-mx*.45;trunk.rotation.y=Math.sin(w*2)*.015;trunk.rotation.x=.05*Math.sin(w);
-BODIES.forEach(b=>{if(b!==trunk)b.position.copy(b.userData.b).multiplyScalar(1+sT*1.7)});trunk.position.z=.55+Math.abs(Math.sin(w))*.004+sT*.05;
-const ang=.5+sp*Math.PI*2.2+mx*.5+dr,dist=(narrow?11:9)-sT*1.4;
-wrap.position.set(narrow?0:2.1,narrow?1.1:0,0);stage.position.copy(wrap.position);stage.rotation.y=t*.06;
-cam.position.set(wrap.position.x+Math.sin(ang)*dist,3.1+sp*1.2-my*.8,Math.cos(ang)*dist);cam.lookAt(wrap.position.x,narrow?2.2:1.9,0);
-rim.position.set(wrap.position.x+Math.sin(ang+2.4)*4,2,Math.cos(ang+2.4)*4);spot.target.position.copy(wrap.position);
-const f=(t*.45)%1;scan.position.y=f*2.8;scan.material.opacity=Math.sin(Math.PI*f)*.85;
-const a=pg.attributes.position;for(let i=0;i<N;i++){let y=a.getY(i)+.004;if(y>6)y=0;a.setY(i,y)}a.needsUpdate=true;
-const show=sT>.3||p<.1?.95:0;LB.forEach((l,i)=>{const el=$('#l'+i),j=J[l[0]];j.g.getWorldPosition(v3);v3.project(cam);el.style.transform=`translate(${(v3.x*.5+.5)*innerWidth}px,${(-v3.y*.5+.5)*innerHeight}px)`;el.style.opacity=v3.z<1?show:0;el.innerHTML=`<b>${l[1]}</b>${((j.a*180/Math.PI)%360).toFixed(1)}°`});
-R.render(sc3,cam)})();
+/* ---- MuJoCo model ---- */
+let sim=null;
+const duckMeshes=[]; /* {mesh, bodyId, geomPos, geomQuat, explodeDir} */
+const _v=new THREE.Vector3(),_q=new THREE.Quaternion(),_w=new THREE.Vector3();
+function qFromMj(arr,off,target){return target.set(arr[off+1],arr[off+2],arr[off+3],arr[off]);}
+function buildDuckMeshes(mujoco,model){
+  const geos={};
+  for(let m=0;m<model.nmesh;m++){
+    const name=mujoco.mj_id2name(model,10,m);
+    const va=model.mesh_vertadr[m],vn=model.mesh_vertnum[m];
+    const fa=model.mesh_faceadr[m],fn=model.mesh_facenum[m];
+    const pos=new Float32Array(model.mesh_vert.slice(va*3,(va+vn)*3));
+    const nor=new Float32Array(model.mesh_normal.slice(va*3,(va+vn)*3));
+    const idx=new Uint32Array(model.mesh_face.slice(fa*3,(fa+fn)*3));
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
+    g.setIndex(new THREE.BufferAttribute(idx,1));
+    geos[m]={geo:g,mat:matFor(name)};
+  }
+  const data0=new mujoco.MjData(model);
+  mujoco.mj_resetData(model,data0);mujoco.mj_forward(model,data0);
+  const trunkId=mujoco.mj_name2id(model,1,'trunk_assembly');
+  const trunkPos=new THREE.Vector3().fromArray(data0.xpos,trunkId*3);
+  for(let g=0;g<model.ngeom;g++){
+    if(model.geom_type[g]!==7)continue; /* mesh geoms only (floor plane skipped) */
+    const meshId=model.geom_dataid[g];
+    const mesh=new THREE.Mesh(geos[meshId].geo,geos[meshId].mat);
+    mesh.castShadow=true;duckGroup.add(mesh);
+    const bodyId=model.geom_bodyid[g];
+    const bp=new THREE.Vector3().fromArray(data0.xpos,bodyId*3);
+    const bq=new THREE.Quaternion();qFromMj(data0.xquat,bodyId*4,bq);
+    const gp=new THREE.Vector3().fromArray(model.geom_pos,g*3);
+    const wp=bp.clone().add(gp.clone().applyQuaternion(bq));
+    const dir=wp.clone().sub(trunkPos);
+    if(dir.lengthSq()<1e-8)dir.set(0,1,0);else dir.normalize();
+    const gq=new THREE.Quaternion();qFromMj(model.geom_quat,g*4,gq);
+    duckMeshes.push({mesh,bodyId,geomPos:gp,geomQuat:gq,explodeDir:dir});
+  }
+  data0.delete();
+}
+function initSim(mujoco,model){
+  const data=new mujoco.MjData(model);
+  mujoco.mj_resetData(model,data);
+  data.qpos[2]=0.195; /* settled stance height — PD hold equilibrates here (verified in Node) */
+  mujoco.mj_forward(model,data);
+  const J={};
+  for(let i=0;i<model.njnt;i++){
+    const name=mujoco.mj_id2name(model,3,i);
+    if(!name)continue;
+    J[name]={id:i,qadr:model.jnt_qposadr[i],dofadr:model.jnt_dofadr[i],
+      range:[model.jnt_range[i*2],model.jnt_range[i*2+1]],
+      act:mujoco.mj_name2id(model,19,name),body:model.jnt_bodyid[i]};
+  }
+  const labels=[['left_hip_pitch','HIP_PITCH_L'],['right_knee','KNEE_R'],['head_yaw','HEAD_CAM'],['left_ankle','ANKLE_L']]
+    .map(([n,t])=>({j:J[n],title:t})).filter(l=>l.j);
+  return {mujoco,model,data,J,baseId:mujoco.mj_name2id(model,1,'base'),labels,acc:0};
+}
+async function loadSim(){
+  try{
+    setDuckState('LOADING MUJOCO…');
+    const mujoco=await loadMujoco({locateFile:(p)=>MUJOCO_BASE+p});
+    setDuckState('LOADING DUCK MODEL…');
+    const [sceneTxt,robotTxt]=await Promise.all([
+      fetch(ODM_BASE+'scene.xml').then(r=>{if(!r.ok)throw new Error('scene.xml '+r.status);return r.text();}),
+      fetch(ODM_BASE+'robot_motors.xml').then(r=>{if(!r.ok)throw new Error('robot_motors.xml '+r.status);return r.text();}),
+    ]);
+    const meshNames=[...new Set([...robotTxt.matchAll(/file="([^"]+\.stl)"/g)].map(m=>m[1]))];
+    const vfs=new mujoco.MjVFS();
+    vfs.addBuffer('robot_motors.xml',new TextEncoder().encode(robotTxt));
+    let done=0;
+    await Promise.all(meshNames.map(async f=>{
+      const r=await fetch(ODM_BASE+f);
+      if(!r.ok)throw new Error(f+' '+r.status);
+      vfs.addBuffer(f,await r.arrayBuffer());
+      setDuckState(`LOADING DUCK… ${Math.round(++done/meshNames.length*100)}%`);
+    }));
+    /* parseXMLString cannot resolve <include> — inline robot_motors.xml first */
+    const inner=robotTxt.replace(/^[\s\S]*?<mujoco[^>]*>/,'').replace(/<\/mujoco>\s*$/,'');
+    const merged=sceneTxt.replace(/<include\s+file="robot_motors\.xml"\s*\/>/,inner);
+    const model=mujoco.mj_compile(mujoco.parseXMLString(merged),vfs);
+    buildDuckMeshes(mujoco,model);
+    sim=initSim(mujoco,model);
+    setDuckState('OPEN DUCK MINI · LIVE PHYSICS');
+  }catch(err){
+    console.error('Duck failed to load:',err);
+    setDuckState('3D DUCK UNAVAILABLE — CHECK CONNECTION');
+  }
+}
+loadSim();
+/* ---- PD gait (targets only — balance/contacts come from the simulator) ---- */
+const KP=120,KD=6;
+const clampN=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function stepSim(){
+  const {mujoco,model,data,J}=sim;
+  const t=data.time,w=t*2*Math.PI*0.8;
+  const targets={
+    left_hip_pitch:-0.25*Math.sin(w),
+    right_hip_pitch:-0.25*Math.sin(w+Math.PI),
+    left_knee:-0.35*Math.max(0,Math.sin(w+Math.PI)),
+    right_knee:-0.35*Math.max(0,Math.sin(w)),
+    left_ankle:0.15*Math.sin(w),
+    right_ankle:0.15*Math.sin(w+Math.PI),
+    head_yaw:0.4*Math.sin(t*0.5),
+  };
+  for(const name in J){
+    const j=J[name];
+    if(j.act<0)continue;
+    const tgt=clampN(targets[name]??0,j.range[0],j.range[1]);
+    data.ctrl[j.act]=clampN(KP*(tgt-data.qpos[j.qadr])-KD*data.qvel[j.dofadr],-60,60);
+  }
+  mujoco.mj_step(model,data);
+}
+function yawOf(q){const [w,x,y,z]=q;return Math.atan2(2*(w*z+x*y),1-2*(y*y+z*z));}
+function removeYaw(q,yaw){
+  const c=Math.cos(-yaw/2),s=Math.sin(-yaw/2);
+  const [w,x,y,z]=q;
+  return [c*w-s*z,c*x-s*y,c*y+s*x,c*z+s*w];
+}
+function recenterRoot(){ /* treadmill: keep the duck centred on stage */
+  const {mujoco,model,data}=sim;
+  data.qpos[0]=0;data.qpos[1]=0;
+  const q=[data.qpos[3],data.qpos[4],data.qpos[5],data.qpos[6]];
+  const yaw=yawOf(q);
+  if(Math.abs(yaw)>0.01){
+    const nq=removeYaw(q,yaw*0.2); /* ease 20% per frame — no snap */
+    data.qpos[3]=nq[0];data.qpos[4]=nq[1];data.qpos[5]=nq[2];data.qpos[6]=nq[3];
+  }
+  mujoco.mj_forward(model,data);
+}
+function updateMeshes(explode){
+  const {data}=sim;
+  for(const d of duckMeshes){
+    _v.fromArray(data.xpos,d.bodyId*3);
+    qFromMj(data.xquat,d.bodyId*4,_q);
+    _w.copy(d.geomPos).applyQuaternion(_q);
+    d.mesh.position.copy(_v).add(_w).addScaledVector(d.explodeDir,explode);
+    d.mesh.quaternion.copy(_q).multiply(d.geomQuat);
+  }
+}
+/* ---- main loop ---- */
+const sm=(a,b,t)=>a+(b-a)*t,s2=$('#s2');
+let sp=0,sT=0,lastT=performance.now();
+(function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min((now-lastT)/1000,0.1);lastT=now;
+  const h=document.documentElement,p=scrollY/Math.max(1,h.scrollHeight-innerHeight);
+  sp=sm(sp,p,.08);$('#prog').style.transform=`scaleX(${p})`;
+  const r=s2.getBoundingClientRect(),e=Math.max(0,1-Math.abs(r.top+r.height/2-innerHeight/2)/(innerHeight*.75));sT=sm(sT,e,.07);
+  wrap.rotation.y=sp*Math.PI*2.2; /* scroll turns the model (camera is OrbitControls') */
+  stage.rotation.y=(now/1000)*.06;
+  if(sim){
+    sim.acc+=dt;
+    let n=0;
+    while(sim.acc>=0.002&&n<8){stepSim();sim.acc-=0.002;n++;}
+    if(n===8)sim.acc=0; /* slow tab: sim runs slower than real time, never spirals */
+    recenterRoot();
+    updateMeshes(sT*0.25); /* explode-on-scroll, render-time only — physics untouched */
+  }
+  const f=((now/1000)*.45)%1;scan.position.y=f*2.8;scan.material.opacity=Math.sin(Math.PI*f)*.85;
+  const a=pg.attributes.position;for(let i=0;i<N;i++){let y=a.getY(i)+.004;if(y>6)y=0;a.setY(i,y)}a.needsUpdate=true;
+  controls.update();
+  R.render(sc3,cam);
+  if(sim){
+    const show=sT>.3||p<.1?.95:0;
+    duckGroup.updateWorldMatrix(true,false);
+    sim.labels.forEach((l,i)=>{
+      const el=$('#l'+i);if(!el)return;
+      _w.set(sim.data.xpos[l.j.body*3],sim.data.xpos[l.j.body*3+1],sim.data.xpos[l.j.body*3+2]);
+      duckGroup.localToWorld(_w);
+      _w.project(cam);
+      el.style.transform=`translate(${(_w.x*.5+.5)*innerWidth}px,${(-_w.y*.5+.5)*innerHeight}px)`;
+      el.style.opacity=_w.z<1?show:0;
+      el.innerHTML=`<b>${l.title}</b>${((sim.data.qpos[l.j.qadr]*180/Math.PI)%360).toFixed(1)}°`;
+    });
+  }
+})(performance.now());
 }catch(err){console.error(err);$('#gl').style.display='none'}
 </script>
 </body>
