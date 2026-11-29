@@ -44,7 +44,9 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:8080';
 const FRONTEND_ORIGIN = new URL(FRONTEND_URL).origin;
 
 app.use(cors({ origin: FRONTEND_ORIGIN, credentials: true }));
-app.use(express.json());
+// 1 MB body limit (default is 100 KB): member photos arrive as data URLs
+// of up to ~600 KB, so the default would reject them with a 413.
+app.use(express.json({ limit: '1mb' }));
 
 const hash = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 const newToken = () => crypto.randomBytes(32).toString('hex');
@@ -68,13 +70,6 @@ function requireAdmin(req, res, next) {
 
 app.get('/api/health', (req, res) => res.json({ ok: true, githubConfigured: !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) }));
 app.get('/api/members', ah(async (req, res) => {
-  const all = await store.getUsers();
-  res.json(all.map(({ name, domain, role, githubUsername }) => ({ name, domain, role, githubUsername })));
-}));
-
-// ---------- club-code login ----------
-app.post('/api/login', ah(async (req, res) => {
-  const { name, code } = req.body || {};
   const all = await store.getUsers();
   const user = all.find((u) => u.name === name);
   if (!user || !user.codeHash || user.codeHash !== hash(code || '')) {
@@ -106,7 +101,7 @@ app.post('/api/admin/set-code', auth, requireAdmin, ah(async (req, res) => {
   const user = all.find((u) => u.name === name);
   if (!user || !code) return res.status(400).json({ error: 'Valid member name and a code are required.' });
   user.codeHash = hash(code);
-  if (['Member', 'Lead', 'Admin'].includes(role)) user.role = role;
+  if (['Member', 'Mentor', 'Admin', 'Lead'].includes(role)) user.role = role;
   await store.saveUsers(all);
   res.json({ ok: true });
 }));
@@ -118,6 +113,24 @@ app.post('/api/admin/add-member', auth, requireAdmin, ah(async (req, res) => {
   if (all.some((u) => u.name === name)) return res.status(400).json({ error: 'Member already exists.' });
   all.push({ name, domain, role: 'Member', codeHash: null, githubUsername: null, logRepo: null });
   await store.saveUsers(all); res.json({ ok: true });
+}));
+
+// Add a member / mentor (admin only). Body: { name, domain, code, role }.
+// Domain must be one of the 7 real team names; role must be Member /
+// Mentor / Admin. Returns the created member — the code is never echoed.
+const TEAM_NAMES = [...new Set(store.MEMBERS.map((m) => m.domain))];
+app.post('/api/admin/members', auth, requireAdmin, ah(async (req, res) => {
+  const { name, domain, code, role } = req.body || {};
+  const cleanName = String(name || '').trim();
+  if (!cleanName) return res.status(400).json({ error: 'A member name is required.' });
+  if (!TEAM_NAMES.includes(domain)) return res.status(400).json({ error: 'Unknown domain — pick one of the club\'s 7 teams.' });
+  if (!code) return res.status(400).json({ error: 'A login code is required.' });
+  if (!['Member', 'Mentor', 'Admin'].includes(role)) return res.status(400).json({ error: 'Role must be Member, Mentor or Admin.' });
+  const all = await store.getUsers();
+  if (all.some((u) => u.name.toLowerCase() === cleanName.toLowerCase())) return res.status(400).json({ error: 'Member already exists.' });
+  const member = { name: cleanName, domain, role, codeHash: hash(code), githubUsername: null, logRepo: null };
+  all.push(member); await store.saveUsers(all);
+  res.status(201).json({ name: member.name, domain: member.domain, role: member.role, githubUsername: null });
 }));
 
 app.post('/api/admin/remove-member', auth, requireAdmin, ah(async (req, res) => {
@@ -258,6 +271,28 @@ app.post('/api/questions', auth, ah(async (req, res) => {
   const all = await store.getQuestions();
   all.unshift(q); await store.saveQuestions(all);
   res.status(201).json(q);
+}));
+
+// ---------- member photos ----------
+// GET /api/photos is public (the Teams page is the club overview). POST
+// stores the photo for the LOGGED-IN member only. Photos are data-URL
+// images, max ~600 KB of binary data (~820,000 chars as base64). Stored
+// like logs/questions (arc:photos). Photos are club-visible — the team
+// page is public — so the frontend says so in the upload hint.
+const MAX_PHOTO_CHARS = 820000;
+const PHOTO_RE = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+app.get('/api/photos', ah(async (req, res) => {
+  res.json(await store.getPhotos());
+}));
+
+app.post('/api/photos', auth, ah(async (req, res) => {
+  const { photo } = req.body || {};
+  if (typeof photo !== 'string' || !PHOTO_RE.test(photo)) return res.status(400).json({ error: 'Photo must be a PNG, JPEG, WebP or GIF image.' });
+  if (photo.length > MAX_PHOTO_CHARS) return res.status(400).json({ error: 'Photo is too large — keep it under ~600 KB.' });
+  const photos = await store.getPhotos();
+  photos[req.session.name] = photo;
+  await store.savePhotos(photos);
+  res.json({ ok: true });
 }));
 
 app.get('/', (req, res) => res.json({ ok: true, service: 'arc-club-server', docs: 'See README.md. Frontend lives in /frontend, deploy it to GitHub Pages.' }));
