@@ -44,14 +44,14 @@ function renderToday() {
   $('#todayNext').innerHTML = '<strong>Next step:</strong> ' + esc(DATA.microduck.roadmap[0].title) + ' — ' + esc(DATA.microduck.roadmap[0].detail);
 }
 function renderCore() {
-  $('#coreCards').innerHTML = DATA.coreLevels.map((l) => `<div class="card"><span class="badge">${esc(l.level)}</span><h3>${esc(l.name)}</h3><p class="muted">${esc(l.title)}</p><p>${esc(l.note)}</p><p><a href="${esc(l.url)}" target="_blank" rel="noopener">Open resource →</a></p></div>`).join('');
+  $('#coreCards').innerHTML = DATA.coreLevels.map((l) => `<div class="card"><span class="badge">${esc(l.level)}</span><h3>${esc(l.name)}</h3><p class="muted">${esc(l.title)}</p><p>${esc(l.note)}</p><p><a href="${esc(l.url)}" target="_blank" rel="noopener">Open resource →</a></p>${(l.videos || []).length ? `<p class="muted small" style="margin:.6rem 0 .3rem">▶ Videos</p>` + l.videos.map((v) => `<p class="small" style="margin:.25rem 0"><a href="${esc(v.url)}" target="_blank" rel="noopener">▶ ${esc(v.title)}</a><br><span class="muted">${esc(v.provider)}${v.duration ? ' · ' + esc(v.duration) : ''}</span></p>`).join('') : ''}</div>`).join('');
 }
 let activeDomain = 'mechanical'; // first domain slug; renderDomains() looks it up after data loads (was DATA.domainPaths[0] at load time, when DATA is still null — that killed the whole script)
 function renderDomains() {
   $('#domainPicker').innerHTML = DATA.domainPaths.map((p) => `<button data-slug="${p.slug}" class="${p.slug === activeDomain ? 'active' : ''}">${esc(p.domain)}</button>`).join('');
   const p = DATA.domainPaths.find((x) => x.slug === activeDomain);
   $('#domainDetail').innerHTML = `<h3>${esc(p.domain)}</h3><p><span class="badge">★ Start Here: ${esc(p.startHere)}</span></p>${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}` +
-    p.resources.map((r) => `<div class="resource"><h4><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>${r.startHere ? ' <span class="badge">★ Start Here</span>' : ''}</h4><p class="muted small">${esc(r.provider)} · ${esc(r.level)} · ${esc(r.cost)}</p><p>${esc(r.why)}</p></div>`).join('');
+    p.resources.map((r) => `<div class="resource"><h4><a href="${esc(r.url)}" target="_blank" rel="noopener">${r.kind === 'video' ? '▶ ' : ''}${esc(r.title)}</a>${r.startHere ? ' <span class="badge">★ Start Here</span>' : ''}${r.kind === 'video' ? ' <span class="badge">Video</span>' : ''}</h4><p class="muted small">${esc(r.provider)} · ${esc(r.level)} · ${esc(r.cost)}${r.duration ? ' · ' + esc(r.duration) : ''}</p><p>${esc(r.why)}</p></div>`).join('');
 }
 document.getElementById('domainPicker').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-slug]'); if (!b) return;
