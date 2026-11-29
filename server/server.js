@@ -71,6 +71,13 @@ function requireAdmin(req, res, next) {
 app.get('/api/health', (req, res) => res.json({ ok: true, githubConfigured: !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) }));
 app.get('/api/members', ah(async (req, res) => {
   const all = await store.getUsers();
+  res.json(all.map(({ name, domain, role, githubUsername }) => ({ name, domain, role, githubUsername })));
+}));
+
+// ---------- club-code login ----------
+app.post('/api/login', ah(async (req, res) => {
+  const { name, code } = req.body || {};
+  const all = await store.getUsers();
   const user = all.find((u) => u.name === name);
   if (!user || !user.codeHash || user.codeHash !== hash(code || '')) {
     return res.status(401).json({ error: 'Wrong code, or no code has been issued for this member yet. Ask a Mentor or the Captain.' });
