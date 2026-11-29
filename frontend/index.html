@@ -129,7 +129,7 @@ select.fld option{background:var(--bg);color:var(--tx)}
 <section class="page" id="page-home"><div class="col"><img class="herologo" src="assets/logo.png" alt="ARC logo"><div class="tag">Autonomous Robotics Club</div><h1 id="hx">MISSION CONTROL</h1><p>Your build log, your robot, your streak.</p><div class="hint">BUILT BY ARC MEMBERS · FOR ARC MEMBERS</div><div class="counters"><div><b id="cMembers">—</b><small>MEMBERS</small></div><div><b id="cDomains">—</b><small>DOMAINS</small></div><div><b id="cResources">—</b><small>RESOURCES</small></div><div><b id="cCore">—</b><small>CORE PATHS</small></div></div><div class="qlinks rv"><a class="qlink" href="#today">Today<span>What to do now →</span></a><a class="qlink" href="#core">Core Paths<span>Eight paths, everyone →</span></a><a class="qlink" href="#domains">Domain Paths<span>Pick a domain, go deep →</span></a><a class="qlink" href="#microduck">MicroDuck<span>Our first robot →</span></a><a class="qlink" href="#teams">Teams<span>Seven teams, 18 members →</span></a><a class="qlink" href="#log">Daily Log<span>Commit what you built →</span></a><a class="qlink" href="#plan">Semester Plan<span>Skillmax to Big Humanoid →</span></a></div></div></section>
 <section class="page" id="page-today"><div class="col card rv"><div class="tag">Today</div>
 <div class="ring"><svg viewBox="0 0 76 76"><circle class="bg" cx="38" cy="38" r="32"/><circle class="fg" id="fg" cx="38" cy="38" r="32"/></svg><div><b id="pct">0%</b><small>DAILY PROGRESS</small></div></div>
-<div class="tasks" id="tasks"></div></div></section>
+<div class="tasks" id="tasks"></div><div id="goalPick" style="margin-top:18px"></div></div></section>
 <section class="page" id="page-core"><div class="col wide card rv"><div class="tag">Core paths</div><h2>Eight paths. Everyone.</h2><p>The eight core learning paths every ARC member works through.</p><div id="coreList"><p class="hint">Loading core paths…</p></div></div></section>
 <section class="page" id="page-domains"><div class="col wide card rv"><div class="tag">Domain paths</div><h2>Pick a domain. Go deep.</h2><p>Seven interest tracks — choose one and go deep.</p><div class="dsw" id="domSw"></div><div id="domDetail"><p class="hint">Loading domain paths…</p></div></div></section>
 <section class="page" id="page-microduck"><div class="col card rv"><div class="tag">MicroDuck · 8-week roadmap</div><h2>Simulation-first biped.</h2>
@@ -155,7 +155,7 @@ async function loadData(){
   try{
     const r=await fetch('data.json');if(!r.ok)throw new Error('data.json '+r.status);
     DATA=await r.json();
-    renderCore();renderDomains();renderDuck();renderTeams();renderPlan();renderFoot();fillLoginNames();renderCounters();
+    renderCore();renderDomains();renderDuck();renderTeams();renderPlan();renderFoot();fillLoginNames();renderCounters();renderGoals();
   }catch(e){toast('COULD NOT LOAD CLUB DATA');console.error(e)}
 }
 function renderCounters(){
@@ -213,7 +213,7 @@ function closeLogin(){$('#loginOvl').hidden=true}
 $('#loginBtn').onclick=openLogin;
 $('#closeLogin').onclick=closeLogin;
 $('#loginOvl').onclick=e=>{if(e.target.id==='loginOvl')closeLogin()};
-$('#logoutBtn').onclick=async()=>{if(session&&session.token&&session.token!=='local'){try{await fetch(API+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+session.token}})}catch(e){}}session=null;localStorage.removeItem('arc_session');updateAuthUI();toast('LOGGED OUT')};
+$('#logoutBtn').onclick=async()=>{if(session&&session.token&&session.token!=='local'){try{await fetch(API+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+session.token}})}catch(e){}}session=null;localStorage.removeItem('arc_session');updateAuthUI();reloadGoals();toast('LOGGED OUT')};
 $('#doLogin').onclick=async()=>{
   const name=$('#loginName').value,code=$('#loginCode').value,err=$('#loginError');
   if(!code){err.textContent='Enter your club code.';err.hidden=false;return}
@@ -222,7 +222,7 @@ $('#doLogin').onclick=async()=>{
     if(r.ok){session=await r.json();localStorage.setItem('arc_session',JSON.stringify(session));closeLogin();updateAuthUI();toast('LOGGED IN · '+session.name.toUpperCase());
       const pending=localStorage.getItem('arc_gh_token');
       if(pending){const ok=await claimGithub(pending);$('#ghStatus').textContent=ok?'GitHub connected — future logs also sync to your personal repo.':'GitHub sign-in worked, but linking failed — try Connect GitHub again.';}
-      refreshLogDates();return}
+      reloadGoals();refreshLogDates();return}
     const d=await r.json().catch(()=>({}));err.textContent=d.error||'Login failed.';err.hidden=false;
   }catch(e){err.textContent='Could not reach the backend — check your connection and try again.';err.hidden=false}
 };
@@ -250,10 +250,69 @@ loadData();
 /* UI */
 let theme=document.documentElement.dataset.theme||'dark';
 $('#th').onclick=()=>{theme=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;store.set('theme',theme)};
-const tk=store.get('tk',[0,0,0]),T=['Read today’s MicroDuck step','Run one simulation','Push a commit'];
-$('#tasks').innerHTML=T.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${tk[i]?'checked':''}><span>${t}</span></label>`).join('');
-const ring=()=>{const p=tk.filter(Boolean).length/3;$('#fg').style.strokeDashoffset=201*(1-p);$('#pct').textContent=Math.round(p*100)+'%'};
-$('#tasks').onchange=e=>{tk[e.target.dataset.i]=e.target.checked?1:0;store.set('tk',tk);ring();if(tk.every(Boolean))toast('ALL DONE · GOOD WORK')};ring();
+/* daily goals: fixed club goals — members choose theirs (per member, per day) */
+function memberTeam(){
+  if(!session) return null;
+  for(const t of DATA.teams){ if(t.members.some(m=>m.name===session.name)) return t; }
+  return null;
+}
+function goalKey(){
+  const d=new Date();
+  return 'arc_goals_'+(session?session.name:'guest')+'_'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+let gs=store.get(goalKey(),{chosen:[],done:[]});
+function goalById(id){
+  const g=DATA.dailyGoals; if(!g) return null;
+  const s=g.shared.find(x=>x.id===id);
+  if(s) return {text:s.text,group:'Shared'};
+  for(const k of Object.keys(g.domains||{})){
+    const f=(g.domains[k]||[]).find(x=>'dom:'+k+':'+x.id===id);
+    if(f) return {text:f.text,group:'Your domain'};
+  }
+  return null;
+}
+function availGoals(){
+  const g=DATA.dailyGoals; if(!g) return [];
+  const out=g.shared.map(x=>({id:x.id,text:x.text,group:'Shared'}));
+  const t=memberTeam();
+  if(t) (g.domains[t.slug]||[]).forEach(x=>out.push({id:'dom:'+t.slug+':'+x.id,text:x.text,group:t.domain}));
+  return out;
+}
+function saveGoals(){ store.set(goalKey(),gs); }
+function ring(){
+  const n=gs.chosen.length, d=gs.done.filter(id=>gs.chosen.includes(id)).length;
+  const p=n?d/n:0;
+  $('#fg').style.strokeDashoffset=201*(1-p);
+  $('#pct').textContent=Math.round(p*100)+'%';
+}
+function renderGoals(){
+  if(!DATA||!DATA.dailyGoals) return;
+  const avail=availGoals();
+  $('#tasks').innerHTML=gs.chosen.length?gs.chosen.map(id=>{
+    const g=goalById(id); if(!g) return '';
+    return `<label><input type="checkbox" data-g="${id}" ${gs.done.includes(id)?'checked':''}><span>${esc(g.text)}</span></label>`;
+  }).join(''):'<p class="hint">No goals chosen yet — pick from below.</p>';
+  $('#goalPick').innerHTML='<div class="sub">Choose today’s goals — fixed by the club</div>'+avail.map(a=>{
+    const on=gs.chosen.includes(a.id);
+    return `<div class="res" style="padding:10px 0"><button class="hbtn" data-pick="${a.id}" style="${on?'border-color:var(--ac);color:var(--ac)':''}">${on?'ADDED ✓':'+ ADD'}</button> <span style="font-size:13px">${esc(a.text)}</span><br><span style="font-size:11px;color:var(--mu);font-family:var(--mono)">${esc(a.group.toUpperCase())}</span></div>`;
+  }).join('')+(session?'':'<p class="hint" style="margin-top:12px">Log in to see your domain’s goals — shared goals are listed for everyone.</p>');
+  ring();
+}
+function reloadGoals(){ gs=store.get(goalKey(),{chosen:[],done:[]}); renderGoals(); }
+$('#tasks').addEventListener('change',e=>{
+  const id=e.target.dataset.g; if(!id) return;
+  if(e.target.checked){ if(!gs.done.includes(id)) gs.done.push(id); }
+  else gs.done=gs.done.filter(x=>x!==id);
+  saveGoals(); ring();
+  if(gs.chosen.length && gs.chosen.every(id=>gs.done.includes(id))) toast('ALL DONE · GOOD WORK');
+});
+$('#goalPick').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-pick]'); if(!b) return;
+  const id=b.dataset.pick;
+  if(gs.chosen.includes(id)){ gs.chosen=gs.chosen.filter(x=>x!==id); gs.done=gs.done.filter(x=>x!==id); }
+  else gs.chosen.push(id);
+  saveGoals(); renderGoals();
+});
 $('#wk').innerHTML=[...Array(8)].map((_,i)=>`<i>${i+1}</i>`).join('');
 const days=98;
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
